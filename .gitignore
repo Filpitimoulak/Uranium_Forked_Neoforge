@@ -1,0 +1,6 @@
+/build/
+.gradle/
+/libraries/build/
+__pycache__/
+*.jar
+/.mcsrc/
