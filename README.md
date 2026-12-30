@@ -1,5 +1,7 @@
 # Uranium
 
+[![Nightly](https://github.com/zogey/Uranium/actions/workflows/nightly.yml/badge.svg?branch=nightly)](https://github.com/zogey/Uranium/actions/workflows/nightly.yml)
+
 One mod for performance on Minecraft 26.4.1 Fabric. You usually need like ten different mods to get good FPS because each one only fixes its own part, so we are putting all of that in Uranium and it should still feel like vanilla when you play.
 
 There is more than FPS in it though. Distant Land shows terrain way past your render distance, there are new menus and you can zoom too.
@@ -24,8 +26,32 @@ If its something dangerous like stealing a login then dont post it in the issues
 
 Run `python3 build.py`, everything you need before that is in [BUILDING.md](BUILDING.md).
 
+## Where things go
+
+| Path | Contents |
+|---|---|
+| `src/` | The code of the mod |
+| `resources/` | Texts, pictures, sounds and shader files that go into the jar |
+| `stubs/` | A few interfaces of other mods, only for compiling |
+| `libraries/` | The small Gradle project that fetches Minecraft |
+| `docs/` | [How a change reaches a release](docs/release-flow.md) and the [known faults](docs/release/known-faults.md) |
+| `.github/` | Issue forms, CI, the merge bot and the release workflows |
+
+Jars stay out of the repository, and CI rejects them.
+
+## Branches
+
+| Branch | What it holds |
+|---|---|
+| `nightly` | The latest merged work. Pull requests go here. |
+| `main` | The last `nightly` commit that passed CI. Release candidates are made from it. |
+
+## Contributing
+
+Pick an issue with the label `approved`, fork the repository and open a pull request into `nightly`. [CONTRIBUTING.md](CONTRIBUTING.md) has the details.
+
 ## License
 
-[LGPL-3.0-only](COPYING.LESSER), and things that come from other people are listed in [NOTICE.md](NOTICE.md).
+Uranium is under the [GNU LGPL, version 3 only](LICENSE). The LGPL builds on the [GNU GPL, version 3](LICENSES/GPL-3.0.txt). Things that come from other people are listed in [NOTICE.md](NOTICE.md).
 
 Uranium is not an official Minecraft product and Mojang and Microsoft have nothing to do with it.

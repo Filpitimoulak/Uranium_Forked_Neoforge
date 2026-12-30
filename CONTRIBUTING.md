@@ -36,7 +36,8 @@ If you change the text or the title of an approved issue the label goes away and
 
 1. Pick an issue with `approved` and without `team-only` that nobody has taken.
 2. Write `/claim` as a comment. The issue is yours. `/unclaim` gives it back.
-3. Open a draft pull request early. A claim without a pull request is released after 5 days. You can hold 3 issues at a time.
+3. Fork the repository and create a branch from `nightly`.
+4. Open a draft pull request into `nightly` early, not into `main`. A claim without a pull request is released after 5 days. You can hold 3 issues at a time.
 
 No issue for your idea yet? Open one first. Otherwise you may spend a weekend on something we can't take.
 
@@ -55,7 +56,15 @@ Where things are is written in [AGENTS.md](AGENTS.md#where-things-are).
 - **Numbers** when it's about speed. Average FPS and 1% low, before and after, at least two rounds each, with your graphics card, resolution and settings. Say it too if a number got worse.
 - **A switch**, if it changes how the game looks or if it's an optimization that could clash with another mod.
 
-A person from the team merges it. Nothing is merged by an agent alone.
+Tick "Allow edits by maintainers" so we can fix small things for you. If this is your first pull request here, CI may wait until we allow it to run.
+
+Every pull request from a fork needs a team member's approval before it can be merged. If we ask for changes, push them to the same branch. New commits need a new approval.
+
+A person from the team decides about the merge and starts it with `/merge`. Nothing is merged by an agent alone.
+
+### After the merge
+
+Your change is tested again on `nightly` and then moves to `main`. It reaches players in the next release. See [the release flow](docs/release-flow.md).
 
 ### What we can't take
 
@@ -75,7 +84,7 @@ A person from the team merges it. Nothing is merged by an agent alone.
 
 ## License
 
-Uranium is under the [LGPL-3.0-only](COPYING.LESSER). What you send is under the same license.
+Uranium is under the [LGPL-3.0-only](LICENSE). What you send is under the same license.
 
 ## Be kind
 

@@ -12,7 +12,7 @@ Uranium is a performance mod for Minecraft 26.4.1 on Fabric (Java 25, Vulkan and
 6. **No Minecraft files or decompiled code** in commits, issues or pull requests. `.mcsrc/` stays on your computer.
 7. **Never make something up.** No invented numbers, tests, pictures or sources. If you didn't run it, write "not run". If you don't know, say so.
 8. **Say what you are.** An issue or a comment you write starts with `Agent:`. A command like `/claim` stays alone on the first line. The description of a pull request ends with `Agent: <model> via <tool>, <what it did>`.
-9. **You don't merge, release, close other people's issues or set labels**, unless you work for a maintainer who told you to.
+9. **You don't merge, write `/merge`, release, close other people's issues or set labels**, unless you work for a maintainer who told you to.
 
 ## Before you write code
 
@@ -34,6 +34,8 @@ Uranium is a performance mod for Minecraft 26.4.1 on Fabric (Java 25, Vulkan and
 - Nothing slow in a frame. No new objects in a loop that runs every frame, no waiting for the disk or the graphics card.
 
 ## Before you open a pull request
+
+It goes into `nightly`, never into `main`.
 
 - [ ] The jar builds (`python3 build.py`) and you started the game with it.
 - [ ] You can show the problem without the change and that it is gone with it. This repository has no tests yet, so write down the steps.
@@ -66,6 +68,7 @@ Never upload a skin or a cape to a real account in a test.
 | `resources/assets/uranium/` | Language files, the shader files for distant land and the menus, sounds and pictures |
 | `stubs/` | A few interfaces of other mods, only for compiling |
 | `BUILDING.md` | How to build the jar |
+| `docs/release-flow.md` | How a change gets from a pull request into a release |
 
 ## Tests
 

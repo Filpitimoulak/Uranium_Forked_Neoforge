@@ -12,6 +12,7 @@ const LABELS = [
 	['needs-testing', 'fbca04', 'Done, waits for a test on real hardware'],
 	['idea', 'c5def5', 'Not decided yet, please leave it alone'],
 	['on-hold', 'cfd3d7', 'Not now, please leave it alone'],
+	['trial', '5319e7', 'The checklist of a release candidate'],
 	['bug', 'd73a4a', "Something isn't working"],
 	['perf', '1d76db', 'Speed, frame-time, startup, or memory optimization'],
 	['enhancement', 'a2eeef', 'New feature or improvement'],

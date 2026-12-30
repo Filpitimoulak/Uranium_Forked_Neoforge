@@ -1,8 +1,8 @@
 # /claim and /unclaim, guarding the "approved" label, and a daily tidy-up.
 #
 # These jobs can write to issues, so nothing from outside may ever run here:
-# - `issues`, `issue_comment` and `schedule` always run this file from main.
-# - Only main's own script is checked out, never a pull request.
+# - `issues`, `issue_comment` and `schedule` always run this file from the default branch, nightly.
+# - Only that branch's own script is checked out, never a pull request.
 # - The script reads the event from a file. Text from people never gets into a shell line.
 name: Issues
 

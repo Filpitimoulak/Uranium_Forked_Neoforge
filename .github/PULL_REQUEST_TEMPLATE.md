@@ -21,6 +21,8 @@ Fixes #
 
 ## Checklist
 
+- [ ] This pull request goes into `nightly`, not `main`
+- [ ] "Allow edits by maintainers" is ticked
 - [ ] It's one change and I claimed the issue
 - [ ] The code is my own or my AI's, nothing comes from other mods or from Minecraft
 - [ ] It opens no new connections and adds no library, or the issue says that it may

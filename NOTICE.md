@@ -1,6 +1,6 @@
 # License and what comes from others
 
-Uranium is free software under the GNU Lesser General Public License, version 3 only (LGPL-3.0-only). The texts are in [COPYING.LESSER](COPYING.LESSER) and [COPYING](COPYING), and both are in the jar under `META-INF/uranium/`.
+Uranium is free software under the GNU Lesser General Public License, version 3 only (LGPL-3.0-only). The text is in [LICENSE](LICENSE). It builds on the GNU General Public License, version 3, in [LICENSES/GPL-3.0.txt](LICENSES/GPL-3.0.txt). Both are in the jar, too, under `META-INF/uranium/`, where they are called `COPYING.LESSER` and `COPYING`.
 
 **In the jar** there is no library and no other mod. Uranium runs with Minecraft and its libraries, and with Fabric Loader, Mixin and MixinExtras. None of them is part of this repository or of the jar.
 

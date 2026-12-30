@@ -1,4 +1,4 @@
-# Changes to these need a review from an owner, once "Require review from Code Owners" is on for main.
+# Changes to these need a review from an owner, once "Require review from Code Owners" is on for nightly.
 # Everything not listed here needs a normal review.
 /.github/                                                          @zogey @realsebyake @AlternativeLua
 /tools/github/                                                     @zogey @realsebyake @AlternativeLua
