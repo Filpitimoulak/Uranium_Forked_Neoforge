@@ -213,6 +213,7 @@
 		"view.joined_passes.VulkanCommandEncoderMixin",
 		"view.report_key.AvatarRendererMixin",
 		"view.report_key.HudMixin",
+		"view.report_key.PlayerTabOverlayMixin",
 		"view.report_key.MinecraftMixin",
 		"view.report_key.OptionsMixin",
 		"view.small_uploads.StagedVertexBufferMixin",

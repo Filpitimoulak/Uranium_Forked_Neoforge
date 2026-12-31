@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.FMLPaths;
@@ -21,6 +22,8 @@ import net.neoforged.neoforgespi.language.IModInfo;
 public final class Loader {
    /** The loader's own id, which the lists of other mods leave out. */
    public static final String ID = "neoforge";
+   /** Shared mixins this loader leaves out, because a copy of its own in src-neoforge takes their place. */
+   public static final Set<String> REPLACED_MIXINS = Set.of("dev.uranium.mixin.generation.fixed_trees.BlockScanUtilsMixin");
    public static final String NAME = "NeoForge";
    private static final Map<Path, FileSystem> JARS = new ConcurrentHashMap<>();
 

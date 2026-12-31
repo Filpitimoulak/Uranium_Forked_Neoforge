@@ -15,6 +15,9 @@ config = "uranium.mixins.json"
 [[mixins]]
 config = "uranium.client.mixins.json"
 
+[[mixins]]
+config = "uranium.neoforge.mixins.json"
+
 [[accessTransformers]]
 file = "META-INF/accesstransformer.cfg"
 

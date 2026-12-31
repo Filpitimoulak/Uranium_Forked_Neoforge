@@ -113,6 +113,10 @@ public final class UraniumMixinPlugin implements IMixinConfigPlugin {
    }
 
    public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+      if (Loader.REPLACED_MIXINS.contains(mixinClassName)) {
+         return false;
+      }
+
       if (mixinClassName.startsWith("dev.uranium.client.mixin.timers.")) {
          return timers();
       }

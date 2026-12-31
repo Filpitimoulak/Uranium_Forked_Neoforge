@@ -1,0 +1,12 @@
+{
+	"required": true,
+	"package": "dev.uranium.mixin",
+	"plugin": "dev.uranium.mixin.UraniumMixinPlugin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"generation.fixed_trees.BlockScanUtilsNeoForgeMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

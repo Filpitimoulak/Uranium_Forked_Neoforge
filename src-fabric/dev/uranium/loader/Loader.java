@@ -5,6 +5,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.ModContainer;
@@ -13,6 +14,8 @@ import net.fabricmc.loader.api.ModContainer;
 public final class Loader {
    /** The loader's own id, which the lists of other mods leave out. */
    public static final String ID = "fabricloader";
+   /** Shared mixins this loader leaves out, because a copy of its own in src-fabric takes their place. */
+   public static final Set<String> REPLACED_MIXINS = Set.of();
    public static final String NAME = "Fabric Loader";
 
    private Loader() {

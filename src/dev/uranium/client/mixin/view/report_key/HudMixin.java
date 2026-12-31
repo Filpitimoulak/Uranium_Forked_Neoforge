@@ -1,10 +1,7 @@
 package dev.uranium.client.mixin.view.report_key;
 
-import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import dev.uranium.client.report.ReportKey;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
-import net.minecraft.client.gui.components.PlayerTabOverlay;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -20,14 +17,4 @@ abstract class HudMixin {
       }
    }
 
-   @WrapWithCondition(
-      method = "extractRenderState",
-      at = @At(
-         value = "INVOKE",
-         target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"
-      )
-   )
-   private boolean uranium$leaveOutPlayers(PlayerTabOverlay list, GuiGraphicsExtractor graphics) {
-      return !ReportKey.isPicture();
-   }
 }
