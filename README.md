@@ -46,6 +46,14 @@ Jars stay out of the repository, and CI rejects them.
 | `nightly` | The latest merged work. Pull requests go here. |
 | `main` | The last `nightly` commit that passed CI. Release candidates are made from it. |
 
+## Forked ports
+
+| Contributor | Version/Loader | Link |
+| --- | --- | ---|
+| `sheeno123` | 1.20.1 (Fabric/Forge-47), 1.21.1 (Neoforge 21.1, Fabric) | [Repository](https://github.com/sheeno123/Uranium/tree/backports) |
+
+*These are unofficial and not made by us, so please report bugs with them in their own repository.*
+
 ## Contributing
 
 Pick an issue with the label `approved`, fork the repository and open a pull request into `nightly`. [CONTRIBUTING.md](CONTRIBUTING.md) has the details.
