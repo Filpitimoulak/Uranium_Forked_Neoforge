@@ -1,0 +1,25 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "LGPL-3.0-only"
+
+[[mods]]
+modId = "uranium"
+version = "${version}"
+displayName = "Uranium"
+description = "One performance mod. Vanilla behaviour, less waiting."
+logoFile = "assets/uranium/icon.png"
+
+[[mixins]]
+config = "uranium.mixins.json"
+
+[[mixins]]
+config = "uranium.client.mixins.json"
+
+[[accessTransformers]]
+file = "META-INF/accesstransformer.cfg"
+
+[[dependencies.uranium]]
+modId = "minecraft"
+type = "required"
+versionRange = "[26.4.1,26.5)"
+side = "BOTH"

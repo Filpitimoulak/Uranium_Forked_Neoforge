@@ -1,5 +1,7 @@
 package dev.uranium.client.menu.page.options;
 
+import dev.uranium.loader.Loader;
+
 import dev.uranium.client.menu.page.Make;
 import dev.uranium.client.menu.page.MenuStyle;
 import dev.uranium.client.menu.page.Swap;
@@ -10,7 +12,6 @@ import dev.uranium.client.view.SmoothEdges;
 import dev.uranium.client.view.Fullbright;
 import dev.uranium.client.view.GuiSize;
 import java.util.List;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.GraphicsPreset;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.VideoSettingsScreen;
@@ -84,7 +85,7 @@ public final class VideoPage extends SettingsPage {
       rows.add(this.link("uranium.quality.sky", "uranium.quality.sky", () -> new SkyPage(this)));
       rows.add(this.link("uranium.video.performance", "debug.options.profile.performance", PerformancePage::presetName, () -> new PerformancePage(this)));
       rows.add(this.link("uranium.video.details", "options.video.quality.header", () -> new QualityPage(this)));
-      if (FabricLoader.getInstance().isModLoaded("iris")) {
+      if (Loader.isLoaded("iris")) {
          rows.add(
             Make.cycle(
                   "uranium.video.shaders",

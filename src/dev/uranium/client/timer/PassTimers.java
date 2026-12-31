@@ -1,5 +1,7 @@
 package dev.uranium.client.timer;
 
+import dev.uranium.loader.Loader;
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.device.DeviceInfo;
@@ -27,7 +29,6 @@ import java.util.Map;
 import java.util.concurrent.atomic.LongAdder;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
@@ -520,13 +521,11 @@ public final class PassTimers {
       Options options = game.options;
       ModuleStates states = UraniumMixinPlugin.states();
       Choices choices = states.choices();
-      FabricLoader loader = FabricLoader.getInstance();
-      String version = loader.getModContainer(Uranium.ID).map(mod -> mod.getMetadata().getVersion().getFriendlyString()).orElse("?");
-      String mods = loader.getAllMods()
+      String version = Loader.mod(Uranium.ID).map(Loader.Mod::version).orElse("?");
+      String mods = Loader.mods()
          .stream()
-         .filter(mod -> mod.getContainingMod().isEmpty())
-         .map(mod -> mod.getMetadata().getId())
-         .filter(id -> !List.of("java", "minecraft", "fabricloader", Uranium.ID).contains(id))
+         .map(Loader.Mod::id)
+         .filter(id -> !List.of("java", "minecraft", Loader.ID, Uranium.ID).contains(id))
          .sorted()
          .collect(Collectors.joining(" "));
       return String.format(

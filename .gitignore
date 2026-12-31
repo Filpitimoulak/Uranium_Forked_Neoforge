@@ -4,3 +4,9 @@
 __pycache__/
 *.jar
 /.mcsrc/
+
+# NeoForge build (build.gradle)
+/.gradle/
+/build/
+/build-logs/
+/run/

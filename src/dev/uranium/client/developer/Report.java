@@ -1,12 +1,13 @@
 package dev.uranium.client.developer;
 
+import dev.uranium.loader.Loader;
+
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.device.DeviceInfo;
 import dev.uranium.client.distant.DistantLand;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.SharedConstants;
 
 public final class Report {
@@ -34,12 +35,10 @@ public final class Report {
       text.append(conditions(results, now));
       text.append("Other mods: ")
          .append(
-            FabricLoader.getInstance()
-               .getAllMods()
+            Loader.mods()
                .stream()
-               .filter(mod -> mod.getContainingMod().isEmpty())
-               .map(mod -> mod.getMetadata().getId())
-               .filter(id -> !id.equals("uranium") && !id.equals("minecraft") && !id.equals("java") && !id.equals("fabricloader"))
+               .map(Loader.Mod::id)
+               .filter(id -> !id.equals("uranium") && !id.equals("minecraft") && !id.equals("java") && !id.equals(Loader.ID))
                .sorted()
                .collect(Collectors.joining(", "))
          )
@@ -87,6 +86,6 @@ public final class Report {
    }
 
    private static String version(String mod) {
-      return FabricLoader.getInstance().getModContainer(mod).map(found -> found.getMetadata().getVersion().getFriendlyString()).orElse("?");
+      return Loader.mod(mod).map(Loader.Mod::version).orElse("?");
    }
 }

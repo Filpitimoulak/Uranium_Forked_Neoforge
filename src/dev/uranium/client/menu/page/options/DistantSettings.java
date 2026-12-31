@@ -1,5 +1,7 @@
 package dev.uranium.client.menu.page.options;
 
+import dev.uranium.loader.Loader;
+
 import dev.uranium.client.distant.Detail;
 import dev.uranium.client.distant.DistantLand;
 import dev.uranium.client.distant.Haze;
@@ -14,7 +16,6 @@ import dev.uranium.distant.LandBuildings;
 import dev.uranium.generation.trees.FixedTrees;
 import java.util.Locale;
 import java.util.function.Predicate;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Options;
 import net.minecraft.network.chat.Component;
 import net.minecraft.client.resources.language.I18n;
@@ -55,7 +56,7 @@ final class DistantSettings {
    }
 
    static String whyNoFixedTrees() {
-      return whyNoFixedTrees(FabricLoader.getInstance()::isModLoaded);
+      return whyNoFixedTrees(Loader::isLoaded);
    }
 
    static String whyNoFixedTrees(Predicate<String> isLoaded) {

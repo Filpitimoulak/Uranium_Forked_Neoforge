@@ -24,9 +24,10 @@ if not os.path.exists(libraries) or not os.path.exists(used) or open(used, 'rb')
         subprocess.run(['gradle', '-q', 'librariesFile', f'-PuraniumJar={copy}'], cwd=GRADLE, check=True)
 cp = [l for l in open(libraries).read().split('\n') if l and not re.search(r'/uranium[^/]*\.jar$|/build/(classes|resources)/', l)]
 with tempfile.TemporaryDirectory() as t:
-    src = os.path.join(HERE, 'src'); files = []
-    for d, _, fs in os.walk(src):
-        files += [os.path.join(d, f) for f in fs if f.endswith('.java')]
+    files = []  # src is for every loader, src-fabric holds what only Fabric Loader gets (src-neoforge is built by build.gradle)
+    for src in (os.path.join(HERE, 'src'), os.path.join(HERE, 'src-fabric')):
+        for d, _, fs in os.walk(src):
+            files += [os.path.join(d, f) for f in fs if f.endswith('.java')]
     classes = os.path.join(t, 'classes'); os.makedirs(classes)
     open(t + '/files', 'w').write('\n'.join(f'"{f}"' for f in sorted(files)))
     stubs = os.path.join(t, 'stubs'); os.makedirs(stubs)

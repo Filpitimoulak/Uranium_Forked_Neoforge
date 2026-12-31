@@ -43,6 +43,8 @@ public final class MixinReader {
    private static final Set<String> EDGES = Set.of("HEAD", "RETURN", "TAIL");
    private static final Pattern LAMBDA = Pattern.compile("lambda\\\\?\\$(\\w+)\\\\?\\$");
 
+   private static final Pattern MIXIN_CONFIG = Pattern.compile("\\[\\[\\s*mixins\\s*]]\\s*config\\s*=\\s*\"([^\"]+)\"");
+
    private MixinReader() {
    }
 
@@ -59,6 +61,15 @@ public final class MixinReader {
                if (environment.equals("*") || environment.equals(isClient ? "client" : "server")) {
                   readConfig(roots, find(roots, config), isClient, targets, output);
                }
+            }
+         }
+      } else {
+         // NeoForge: the lists stand in META-INF/neoforge.mods.toml, as [[mixins]] with config = "...". Each list's own "client" part says what is only for the client.
+         Path toml = find(roots, "META-INF/neoforge.mods.toml");
+         if (toml != null) {
+            Matcher entry = MIXIN_CONFIG.matcher(Files.readString(toml, StandardCharsets.UTF_8));
+            while (entry.find()) {
+               readConfig(roots, find(roots, entry.group(1)), isClient, targets, output);
             }
          }
       }

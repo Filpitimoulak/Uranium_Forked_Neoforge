@@ -1,5 +1,7 @@
 package dev.uranium.client.report;
 
+import dev.uranium.loader.Loader;
+
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.device.DeviceInfo;
@@ -29,7 +31,6 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
@@ -63,7 +64,7 @@ final class ReportText {
    static CompletableFuture<String> of(Minecraft game) {
       Map<String, String> secrets = secrets(game);
       Path log = game.gameDirectory.toPath().resolve("logs").resolve("latest.log");
-      Path properties = FabricLoader.getInstance().getConfigDir().resolve("uranium.properties");
+      Path properties = Loader.configDir().resolve("uranium.properties");
       StringBuilder text = new StringBuilder(first(game.getSingleplayerServer() != null));
       section(text, "Versions", versions());
       section(text, "Java", JavaFacts.ask().report());
@@ -190,7 +191,7 @@ final class ReportText {
    }
 
    private static String version(String mod) {
-      return FabricLoader.getInstance().getModContainer(mod).map(found -> found.getMetadata().getVersion().getFriendlyString()).orElse("?");
+      return Loader.mod(mod).map(Loader.Mod::version).orElse("?");
    }
 
    private static String versions() {
@@ -204,7 +205,7 @@ final class ReportText {
          Uranium.LOGGER.debug("No commit in the jar", e);
       }
 
-      return "Uranium " + version(Uranium.ID) + ", commit " + commit + "\nMinecraft " + SharedConstants.getCurrentVersion().name() + ", Fabric Loader " + version("fabricloader")
+      return "Uranium " + version(Uranium.ID) + ", commit " + commit + "\nMinecraft " + SharedConstants.getCurrentVersion().name() + ", " + Loader.NAME + " " + version(Loader.ID)
          + "\nJava " + System.getProperty("java.version") + " (" + System.getProperty("java.vendor") + "), " + System.getProperty("os.name") + " "
          + System.getProperty("os.version") + " " + System.getProperty("os.arch") + "\n" + Runtime.getRuntime().availableProcessors() + " threads, "
          + (Runtime.getRuntime().maxMemory() >> 20) + " MB for Java\n";
@@ -312,11 +313,9 @@ final class ReportText {
    }
 
    private static String mods() {
-      return FabricLoader.getInstance()
-         .getAllMods()
+      return Loader.mods()
          .stream()
-         .filter(mod -> mod.getContainingMod().isEmpty())
-         .map(mod -> mod.getMetadata().getId() + " " + mod.getMetadata().getVersion().getFriendlyString() + "\n")
+         .map(mod -> mod.id() + " " + mod.version() + "\n")
          .sorted()
          .collect(Collectors.joining());
    }

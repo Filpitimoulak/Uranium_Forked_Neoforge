@@ -1,5 +1,7 @@
 package dev.uranium.thread;
 
+import dev.uranium.loader.Loader;
+
 import dev.uranium.Uranium;
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.Linker;
@@ -13,8 +15,6 @@ import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.loader.api.FabricLoader;
 
 /**
  * Java's priorities do nothing on Linux. There a thread that wakes up can wait milliseconds until a chunk worker has used up its share of the
@@ -46,7 +46,7 @@ public final class Behind {
          whyNot = "only needed on Linux";
       } else if (cores < FEWEST_CORES) {
          whyNot = "the processor has " + cores + " threads, it needs " + FEWEST_CORES;
-      } else if (FabricLoader.getInstance().getEnvironmentType() != EnvType.CLIENT) {
+      } else if (!Loader.isClient()) {
          whyNot = "this is a server";
       }
 

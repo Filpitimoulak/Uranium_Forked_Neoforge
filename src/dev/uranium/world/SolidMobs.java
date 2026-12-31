@@ -1,12 +1,13 @@
 package dev.uranium.world;
 
+import dev.uranium.loader.Loader;
+
 import dev.uranium.compat.OwnVersion;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.util.Continuation;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.entity.LevelEntityGetterAdapter;
 import net.minecraft.world.phys.AABB;
@@ -44,8 +45,8 @@ public final class SolidMobs {
             return Continuation.CONTINUE;
          });
 
-         for (EnderDragonPart part : level.dragonParts()) {
-            if (part != source && part.parentMob != source && inTheWay.test(part) && box.intersects(part.getBoundingBox())) {
+         for (Entity part : level.dragonParts()) {
+            if (part != source && Loader.partParent(part) != source && inTheWay.test(part) && box.intersects(part.getBoundingBox())) {
                found.add(part);
             }
          }

@@ -1,0 +1,43 @@
+// The NeoForge build of Uranium. Same source as the Fabric build (build.py); src/neoforge holds the few classes that
+// talk to the loader. Build with: gradlew build  ->  build/libs/uranium-neoforge-26.4.1-<version>.jar
+plugins {
+	id 'java-library'
+	id 'net.neoforged.moddev' version "${mdg_version}"
+}
+
+def modJson = new groovy.json.JsonSlurper().parse(file('resources/fabric.mod.json'))
+version = modJson.version
+group = 'dev.uranium'
+base { archivesName = "uranium-neoforge-${minecraft_version}" }
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+sourceSets {
+	// A few interfaces of Fabric API and Mod Menu, only for compiling, as in build.py. Never in the jar.
+	stubs { java { srcDirs = ['stubs'] } }
+	main {
+		java { srcDirs = ['src', 'src-neoforge'] }
+		resources {
+			srcDirs = ['resources', 'resources-neoforge']
+			exclude 'fabric.mod.json', 'uranium.accesswidener'
+		}
+		compileClasspath += stubs.output
+	}
+}
+
+neoForge {
+	version = project.neo_version
+	accessTransformers = files('resources-neoforge/META-INF/accesstransformer.cfg')
+	addModdingDependenciesTo(sourceSets.stubs)
+	runs {
+		client { client() }
+		server { server() }
+	}
+	mods { uranium { sourceSet(sourceSets.main) } }
+}
+
+processResources {
+	inputs.property 'version', project.version
+	filesMatching('META-INF/neoforge.mods.toml') { expand 'version': project.version }
+}
+
+tasks.withType(JavaCompile).configureEach { options.release = 25; options.encoding = 'UTF-8' }

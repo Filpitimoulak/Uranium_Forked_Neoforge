@@ -1,5 +1,7 @@
 package dev.uranium.client.menu.page.options;
 
+import dev.uranium.loader.Loader;
+
 import dev.uranium.Uranium;
 import dev.uranium.client.menu.page.MenuStyle;
 import dev.uranium.client.menu.page.Words;
@@ -10,7 +12,6 @@ import dev.uranium.module.ModuleStates;
 import dev.uranium.module.Modules;
 import java.io.IOException;
 import java.util.List;
-import net.fabricmc.loader.api.FabricLoader;
 import org.jspecify.annotations.Nullable;
 
 /** The switches of the parts, for Uranium's page and the one in Minecraft's look. */
@@ -96,6 +97,6 @@ final class Optimizations {
    }
 
    static String nameOf(@Nullable String mod) {
-      return mod == null ? "?" : FabricLoader.getInstance().getModContainer(mod).map(found -> found.getMetadata().getName()).orElse(mod);
+      return mod == null ? "?" : Loader.mod(mod).map(Loader.Mod::name).orElse(mod);
    }
 }

@@ -1,11 +1,12 @@
 package dev.uranium.client.mesh;
 
+import dev.uranium.loader.Loader;
+
 import com.mojang.blaze3d.vertex.SectionBufferBuilder;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.Reference2ByteOpenHashMap;
 import java.util.List;
 import java.util.function.Function;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockColors;
 import net.minecraft.client.color.block.BlockTintSource;
@@ -59,9 +60,8 @@ public final class FabricBlocks {
    }
 
    private static boolean isKnownRenderer() {
-      String version = FabricLoader.getInstance()
-         .getModContainer("fabric-renderer-indigo")
-         .map(mod -> mod.getMetadata().getVersion().getFriendlyString())
+      String version = Loader.mod("fabric-renderer-indigo")
+         .map(Loader.Mod::version)
          .orElse("");
 
       try {

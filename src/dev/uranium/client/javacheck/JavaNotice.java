@@ -1,12 +1,13 @@
 package dev.uranium.client.javacheck;
 
+import dev.uranium.loader.Loader;
+
 import dev.uranium.Uranium;
 import dev.uranium.client.menu.page.MainPage;
 import dev.uranium.client.menu.page.Page;
 import dev.uranium.mixin.UraniumMixinPlugin;
 import java.io.IOException;
 import java.util.List;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -32,7 +33,7 @@ public final class JavaNotice {
       }
 
       looked = true;
-      if (FabricLoader.getInstance().isModLoaded(OTHER)) {
+      if (Loader.isLoaded(OTHER)) {
          return;
       }
 

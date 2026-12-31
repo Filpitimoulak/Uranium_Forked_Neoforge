@@ -1,5 +1,7 @@
 package dev.uranium.generation.trees;
 
+import dev.uranium.loader.Loader;
+
 import com.google.common.collect.ImmutableList;
 import dev.uranium.Uranium;
 import it.unimi.dsi.fastutil.longs.LongAVLTreeSet;
@@ -12,7 +14,6 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.level.ChunkLevel;
 import net.minecraft.server.level.ChunkTaskPriorityQueue;
 import net.minecraft.server.level.LoadingChunkTracker;
@@ -86,7 +87,7 @@ public final class FixedTrees {
 
    /** Before the first level of a world is there. */
    public static void open(Path world, boolean isNew) {
-      open(world, isNew, FabricLoader.getInstance()::isModLoaded);
+      open(world, isNew, Loader::isLoaded);
    }
 
    /**

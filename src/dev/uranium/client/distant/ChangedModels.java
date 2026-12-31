@@ -1,5 +1,7 @@
 package dev.uranium.client.distant;
 
+import dev.uranium.loader.Loader;
+
 import dev.uranium.Uranium;
 import dev.uranium.client.mesh.FabricBlocks;
 import java.util.ArrayList;
@@ -11,7 +13,6 @@ import net.fabricmc.fabric.api.client.renderer.v1.mesh.QuadEmitter;
 import net.fabricmc.fabric.api.client.renderer.v1.model.FabricBlockStateModel;
 import net.fabricmc.fabric.api.client.renderer.v1.sprite.FabricTextureAtlas;
 import net.fabricmc.fabric.api.client.renderer.v1.sprite.SpriteFinder;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
@@ -35,7 +36,7 @@ import org.jspecify.annotations.Nullable;
  * world, so far land asks the same way: once for each block, on the game thread, not for every column.
  */
 final class ChangedModels {
-   private static final boolean FABRIC = FabricLoader.getInstance().isModLoaded("fabric-renderer-api-v1");
+   private static final boolean FABRIC = Loader.isLoaded("fabric-renderer-api-v1");
    /** At the height of the sea, because some packs have other pictures further up or down. */
    private static final BlockPos PLACE = new BlockPos(0, 64, 0);
    private static boolean failed;

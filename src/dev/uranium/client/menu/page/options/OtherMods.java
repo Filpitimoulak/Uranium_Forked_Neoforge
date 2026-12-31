@@ -1,9 +1,10 @@
 package dev.uranium.client.menu.page.options;
 
+import dev.uranium.loader.Loader;
+
 import dev.uranium.Uranium;
 import java.util.HashSet;
 import java.util.Set;
-import net.fabricmc.loader.api.FabricLoader;
 import org.jspecify.annotations.Nullable;
 
 final class OtherMods {
@@ -13,7 +14,7 @@ final class OtherMods {
    }
 
    static <T> @Nullable T ask(String mod, OtherMods.Question<T> question) {
-      if (FabricLoader.getInstance().isModLoaded(mod) && !CHANGED.contains(mod)) {
+      if (Loader.isLoaded(mod) && !CHANGED.contains(mod)) {
          try {
             return question.ask();
          } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {

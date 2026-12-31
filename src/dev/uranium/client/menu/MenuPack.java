@@ -5,7 +5,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import net.fabricmc.loader.api.FabricLoader;
+import dev.uranium.loader.Loader;
+import java.nio.file.Files;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
@@ -34,7 +35,7 @@ public final class MenuPack {
 		}
 
 		// A folder of the same name may be in several places while the mod is being developed, but only one of them has the font.
-		Optional<Path> font = FabricLoader.getInstance().getModContainer(Uranium.ID).flatMap(mod -> mod.findPath("assets/" + Uranium.ID + "/font"));
+		Optional<Path> font = Loader.mod(Uranium.ID).flatMap(mod -> mod.roots().stream().map(root -> root.resolve("assets/" + Uranium.ID + "/font")).filter(Files::exists).findFirst());
 		if (font.isEmpty()) {
 			Uranium.LOGGER.warn("The files of the menus are missing from the mod file");
 			return packs;
