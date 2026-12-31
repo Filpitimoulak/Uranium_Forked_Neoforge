@@ -16,6 +16,10 @@ public final class Loader {
    public static final String ID = "fabricloader";
    /** Shared mixins this loader leaves out, because a copy of its own in src-fabric takes their place. */
    public static final Set<String> REPLACED_MIXINS = Set.of();
+   /** Mixin targets that NeoForge gives an overload of its own, the one each loader's game really runs. Constants, so they can stand in a mixin. */
+   public static final String SECTION_COMPILE = "compile(Lnet/minecraft/core/SectionPos;Lnet/minecraft/client/renderer/chunk/RenderSectionRegion;Lcom/mojang/blaze3d/vertex/VertexSorting;Lnet/minecraft/client/renderer/SectionBufferBuilderPack;)Lnet/minecraft/client/renderer/chunk/SectionCompiler$Results;";
+   public static final String SECTION_COMPILE_ASYNC = "compileAsync(Lnet/minecraft/client/renderer/chunk/RenderSectionRegion;)V";
+   public static final String SECTION_COMPILE_SYNC = "compileSync(Lnet/minecraft/client/renderer/chunk/RenderSectionRegion;)V";
    public static final String NAME = "Fabric Loader";
 
    private Loader() {

@@ -1,5 +1,7 @@
 package dev.uranium.client.mixin.chunks.meshing;
 
+import dev.uranium.loader.Loader;
+
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -26,7 +28,7 @@ abstract class SectionCompilerMixin {
 	private BlockStateModelSet blockModelSet;
 
 	@WrapOperation(
-			method = "compile",
+			method = Loader.SECTION_COMPILE,
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/core/BlockPos;betweenClosed(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;)Ljava/lang/Iterable;")
 	)
 	private Iterable<BlockPos> uranium$visitOnlyWhatShows(BlockPos min, BlockPos max, Operation<Iterable<BlockPos>> original,
@@ -34,9 +36,8 @@ abstract class SectionCompilerMixin {
 		return MeshSnapshot.begin(region, min, this.blockModelSet, visGraph, (Object) this instanceof MeshSnapshot.SkipsBuriedBlocks);
 	}
 
-	@Inject(method = "compile", at = @At("RETURN"))
-	private void uranium$endSnapshot(SectionPos sectionPos, RenderSectionRegion region, VertexSorting sorting, SectionBufferBuilderPack builders,
-			CallbackInfoReturnable<SectionCompiler.Results> cir) {
+	@Inject(method = Loader.SECTION_COMPILE, at = @At("RETURN"))
+	private void uranium$endSnapshot(CallbackInfoReturnable<SectionCompiler.Results> cir, @Local(argsOnly = true) RenderSectionRegion region) {
 		MeshSnapshot.end(region);
 	}
 }

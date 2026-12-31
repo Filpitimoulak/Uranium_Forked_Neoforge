@@ -1,5 +1,7 @@
 package dev.uranium.client.mixin.timers;
 
+import dev.uranium.loader.Loader;
+
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.uranium.client.timer.PassTimers;
@@ -25,7 +27,7 @@ abstract class RenderSectionMixin {
       }
    }
 
-   @Inject(method = {"compileAsync", "compileSync"}, at = @At("HEAD"))
+   @Inject(method = {Loader.SECTION_COMPILE_ASYNC, Loader.SECTION_COMPILE_SYNC}, at = @At("HEAD"))
    private void uranium$handedOut(CallbackInfo ci) {
       PassTimers.sectionHandedOut();
    }

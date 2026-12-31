@@ -1,5 +1,7 @@
 package dev.uranium.client.mixin.chunks.fabric_blocks;
 
+import dev.uranium.loader.Loader;
+
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.SectionBufferBuilder;
 import com.mojang.blaze3d.vertex.VertexSorting;
@@ -35,11 +37,11 @@ abstract class SectionCompilerMixin {
 	}
 
 	@Inject(
-			method = "compile",
+			method = Loader.SECTION_COMPILE,
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/core/BlockPos;betweenClosed(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;)Ljava/lang/Iterable;", shift = At.Shift.AFTER)
 	)
-	private void uranium$beginSection(SectionPos sectionPos, RenderSectionRegion region, VertexSorting sorting, SectionBufferBuilderPack builders,
-			CallbackInfoReturnable<SectionCompiler.Results> cir, @Local Map<ChunkSectionLayer, SectionBufferBuilder> startedLayers) {
+	private void uranium$beginSection(CallbackInfoReturnable<SectionCompiler.Results> cir, @Local(argsOnly = true) RenderSectionRegion region,
+			@Local(argsOnly = true) SectionBufferBuilderPack builders, @Local Map<ChunkSectionLayer, SectionBufferBuilder> startedLayers) {
 		MeshSnapshot snapshot = region instanceof SnapshotRegion holder ? holder.uranium$snapshot() : null;
 		if (snapshot != null) {
 			snapshot.fabricBlocks().begin(this.ambientOcclusion, this.blockColors, layer -> this.getOrBeginLayer(startedLayers, builders, layer));
