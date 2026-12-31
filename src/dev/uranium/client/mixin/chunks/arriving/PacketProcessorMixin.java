@@ -83,6 +83,7 @@ abstract class PacketProcessorMixin implements WaitingChunks {
 
    @Unique
    private static boolean uranium$isChunk(@Nullable Object next) {
-      return next != null && ((ListenerAndPacketAccessor)next).uranium$packet() instanceof ClientboundLevelChunkWithLightPacket;
+      // NeoForge also puts tasks of its own into the queue, which hold no packet.
+      return next instanceof ListenerAndPacketAccessor entry && entry.uranium$packet() instanceof ClientboundLevelChunkWithLightPacket;
    }
 }
