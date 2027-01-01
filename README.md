@@ -1,4 +1,4 @@
-# Uranium for NeoForge
+# Uranium unofficial port for NeoForge
 
 > [!NOTE]
 > This is an unofficial NeoForge version of [zogey/Uranium](https://github.com/zogey/Uranium), which is written for Fabric. All credit goes to its team. Please don't report problems with this version to them, report them here.
