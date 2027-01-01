@@ -20,8 +20,13 @@ import net.neoforged.neoforgespi.language.IModInfo;
 public final class Loader {
    /** The loader's own id, which the lists of other mods leave out. */
    public static final String ID = "neoforge";
-   /** Shared mixins this loader leaves out, because a copy of its own in src-neoforge takes their place. */
-   public static final Set<String> REPLACED_MIXINS = Set.of("dev.uranium.mixin.generation.fixed_trees.BlockScanUtilsMixin");
+   /**
+    * Shared mixins this loader leaves out. BlockScanUtilsMixin has a copy of its own in src-neoforge. The other one ends the search for a name before
+    * NeoForge has asked the other mods, so they could not name a mob that shows none; entities.asked_names saves that time without it.
+    */
+   public static final Set<String> REPLACED_MIXINS = Set.of(
+      "dev.uranium.mixin.generation.fixed_trees.BlockScanUtilsMixin", "dev.uranium.client.mixin.entities.names.LivingEntityRendererMixin"
+   );
    /** Mixin targets that NeoForge gives an overload of its own, the one each loader's game really runs. Constants, so they can stand in a mixin. */
    public static final String SECTION_COMPILE = "compile(Lnet/minecraft/core/SectionPos;Lnet/minecraft/client/renderer/chunk/RenderSectionRegion;Lcom/mojang/blaze3d/vertex/VertexSorting;Lnet/minecraft/client/renderer/SectionBufferBuilderPack;Ljava/util/List;)Lnet/minecraft/client/renderer/chunk/SectionCompiler$Results;";
    public static final String SECTION_COMPILE_ASYNC = "compileAsync(Lnet/minecraft/client/renderer/chunk/RenderSectionRegion;Ljava/util/List;)V";

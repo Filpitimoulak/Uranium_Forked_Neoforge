@@ -398,6 +398,20 @@ public final class Modules {
          "Asks first whether a mob shows a name at all, before working out from how far away it could be read.",
          "The same names are shown."
       );
+      addFor(
+         "neoforge",
+         "entities.asked_names",
+         "Names of mobs with NeoForge",
+         "NeoForge asks other mods in every frame about the name of every mob and puts the name together for that. Now it is put together when one of them reads it or when it is shown.",
+         "Every mod is still asked for every mob, and gets the same name."
+      );
+      addFor(
+         "neoforge",
+         "entities.small_tables",
+         "Tables of mobs with NeoForge",
+         "NeoForge gives every mob in every frame a new table for other mods, with room for 16 entries. It now starts small and grows when a mod puts something in.",
+         "The same kind of table holds the same entries."
+      );
       add(
          "entities.kept_states",
          "Animals between ticks",
