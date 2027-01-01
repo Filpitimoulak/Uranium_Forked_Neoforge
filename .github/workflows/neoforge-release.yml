@@ -1,0 +1,59 @@
+# Only for the NeoForge version: builds the jar from a tag "neoforge-v<version>" and publishes it as a pre-release of this repository.
+name: NeoForge release
+on:
+  push:
+    tags: ["neoforge-v*"]
+permissions: {}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          gradle-version: 9.9.4
+          cache-disabled: true
+      - name: The tag is the version of the source
+        run: |
+          version=$(sed -n 's/^mod_version=//p' gradle.properties | tr -cd '0-9A-Za-z.+-')
+          [ "$GITHUB_REF_NAME" = "neoforge-v$version" ] || { echo "::error::The tag is $GITHUB_REF_NAME, mod_version is $version"; exit 1; }
+      - name: Build the jar
+        run: gradle build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: jar
+          path: build/libs/uranium-neoforge-*.jar
+          if-no-files-found: error
+          retention-days: 7
+  # This job can write, so it runs nothing out of the source. It only publishes the jar that was built above.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: jar
+          path: built
+      - name: Publish
+        run: |
+          jar=$(ls built/*.jar)
+          {
+            echo "Unofficial NeoForge version of Uranium ${GITHUB_REF_NAME#neoforge-v}. Not made or checked by the Uranium team: report problems in this repository, not to them."
+            echo
+            echo "What was changed, what was tested and what was not is in CHANGES.md at this tag. It is a test version, like the original: back up your world first."
+            echo
+            echo "SHA-256 of the jar: \`$(sha256sum "$jar" | cut -d' ' -f1)\`"
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" "$jar" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --prerelease --notes-file notes.md

@@ -9,3 +9,8 @@ __pycache__/
 /build/
 /build-logs/
 /run/
+
+# The Gradle wrapper needs a jar, and jars stay out of the repository. Build with Gradle itself.
+/gradlew
+/gradlew.bat
+/gradle/

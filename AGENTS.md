@@ -37,7 +37,7 @@ Uranium is a performance mod for Minecraft 26.4.1 on NeoForge (Java 25, Vulkan a
 
 It goes into `nightly`, never into `main`.
 
-- [ ] The jar builds (`gradlew build`) and you started the game with it.
+- [ ] The jar builds (`gradle build`) and you started the game with it.
 - [ ] You can show the problem without the change and that it is gone with it. This repository has no tests yet, so write down the steps.
 - [ ] You looked at every place that calls what you changed.
 - [ ] Settings and worlds from the last version still load.

@@ -1,7 +1,9 @@
 # Uranium for NeoForge
 
 > [!NOTE]
-> This is an unofficial NeoForge version of [zogey/Uranium](https://github.com/zogey/Uranium), which is written for Fabric. All credit goes to its team. Please don't report problems with this version to them, report them here.
+> This is an unofficial NeoForge version of [zogey/Uranium](https://github.com/zogey/Uranium), which is written for Fabric. All credit goes to its team. It is not made or checked by them. Please don't report problems with this version to them, and don't ask for it on their Discord.
+>
+> The port was made with an AI agent (Claude Code), directed and tested by the owner of this repository.
 
 | Minecraft | Loader | Uranium |
 |---|---|---|
@@ -27,11 +29,15 @@ Put the jar into `mods` and take an older Uranium jar out first.
 
 ## Build
 
-`gradlew build` with JDK 25. The jar is `build/libs/uranium-26.4.1-<version>.jar`. [BUILDING.md](BUILDING.md) has the details.
+`gradle build` with JDK 25. The jar is `build/libs/uranium-neoforge-26.4.1-<version>.jar`. [BUILDING.md](BUILDING.md) has the details.
 
 ## Updating to a new Uranium
 
 A new version of the original is merged into this source and checked again, the same way every time. Two scripts in `tools/neoforge/` do the checking: one looks for anything left of Fabric, the other compares every mixin with NeoForge's changes to the game.
+
+## The other pages
+
+[CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), [SECURITY.md](SECURITY.md), the issue forms and the files in `.github/` are the original's, kept so that updates merge cleanly. They describe how the original team works. Their labels, commands and bots do not exist in this repository.
 
 ## License
 

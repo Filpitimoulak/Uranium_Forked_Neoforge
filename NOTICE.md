@@ -6,6 +6,8 @@ Uranium is free software under the GNU Lesser General Public License, version 3 
 
 **From another version of Uranium:** [sheeno123](https://github.com/sheeno123/Uranium) changed Uranium under the same license (commit 18045e37, LGPL-3.0). From there come three parts: the loading screen that waits for distant land (`distant.loading`), trees that are the real ones at once (`distant.trees_at_once`), and distant land behind hills that OpenGL doesn't draw (`distant.hidden_land`). Thank you!
 
+**This NeoForge version** is a changed Uranium under the same license. What was changed, when and why is in [CHANGES.md](CHANGES.md) (first published on 1 January 2027). In a few places it does what NeoForge's version of the game does at the same place, written here after reading NeoForge's changes to the game ([NeoForge](https://github.com/neoforged/NeoForge), LGPL-2.1): counting a section's blocks with `isEmpty()`, one shared shape for a full face, mobs with parts, weak redstone power, quads with colors and normals of their own, and the events for name tags and render states. No file of NeoForge or of Minecraft is in this repository or in the jar.
+
 **Methods** that are published, written here: TAA (Brian Karis, 2014, and Marco Salvi, 2016) in Smooth Edges, drawing first what was seen in the last frame (Ulrich Haar and Sebastian Aaltonen, 2015), several sizes of a picture in one step (the idea of AMD's Single Pass Downsampler, without its code), leaving out triangles without a pixel (Graham Wihlidal, 2016), portals (David Luebke and Chris Georges, 1995).
 
 **Pieces after other people's code**, both in `resources/assets/uranium/shaders/core/steady_edges.fsh` and both under the MIT License. The texts are in the jar, too, under `META-INF/uranium/`:
