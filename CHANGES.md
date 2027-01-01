@@ -86,5 +86,9 @@ already started and ran without an error. That is the argument for checking mech
 - A client on NeoForge 26.4.1.3-beta starts and runs a fixed benchmark world; its log has no error from Uranium, and the speed lies
   inside what the earlier two-loader jar shows on the same world.
 
-Not tested: the module `entities.kept_states` switched on (it is off by default, as in the original), and a world with a mod that has its
+- 0.1.2+test17h.hotfix1: the three menu changes were compared by hand with the version before, in Uranium's own menu (17 choices of
+  Distant Range, the restart notice of Fixed Trees, dimmed sliders that stay). Same speed, no new error in the log.
+
+Not tested: the fix for Radeon RX 400 and 500 cards of hotfix1, for lack of such a card (on another card it stays off, as it should),
+the module `entities.kept_states` switched on (it is off by default, as in the original), and a world with a mod that has its
 own air block.
