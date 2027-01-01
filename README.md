@@ -17,11 +17,13 @@ This version is NeoForge only. [CHANGES.md](CHANGES.md) explains what is differe
 
 **It is still in testing**, like the original. Back up your world first.
 
-Press H in the game when you see a fault. It saves a picture and a text into the folder `uranium-reports`. Nothing is sent by itself, but look into it first: it shows where you are and the seed of your world.
+## Found a bug?
+
+Press H in the game when you see it. It saves a picture and a text into the folder `uranium-reports`, so put both into your issue. Nothing is sent by itself, but look into it first because it shows where you are and the seed of your own world.
 
 ## What it works with
 
-Sodium and Lithium can stay: Uranium turns off its own parts that would do the same thing twice. Distant Land does not work next to Sodium, and Iris is not supported, as in the original. Other mods are asked wherever NeoForge lets them decide, the same as without Uranium.
+Sodium and Lithium can stay: Uranium turns off its own parts that would do the same thing twice. But Distant Land doesnt work next to Sodium, and Iris isnt supported. Other mods are asked wherever NeoForge lets them decide, the same as without Uranium.
 
 Not in this version, because they only exist on Fabric: the Mod Menu entry, support for blocks drawn through Fabric's renderer, and the checks for armor layers added through Fabric API.
 
