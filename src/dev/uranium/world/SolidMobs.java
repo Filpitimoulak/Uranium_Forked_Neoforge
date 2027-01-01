@@ -1,6 +1,6 @@
 package dev.uranium.world;
 
-import dev.uranium.loader.Loader;
+import dev.uranium.loader.GameDifferences;
 
 import dev.uranium.compat.OwnVersion;
 import java.util.ArrayList;
@@ -46,7 +46,7 @@ public final class SolidMobs {
          });
 
          for (Entity part : level.dragonParts()) {
-            if (part != source && Loader.partParent(part) != source && inTheWay.test(part) && box.intersects(part.getBoundingBox())) {
+            if (part != source && GameDifferences.partParent(part) != source && inTheWay.test(part) && box.intersects(part.getBoundingBox())) {
                found.add(part);
             }
          }

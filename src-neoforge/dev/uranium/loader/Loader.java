@@ -5,8 +5,6 @@ import java.nio.file.FileSystem;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import net.minecraft.world.entity.Entity;
-import net.neoforged.neoforge.entity.PartEntity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -53,11 +51,6 @@ public final class Loader {
    /** Every mod, also those inside another one. */
    public static List<Mod> allMods() {
       return mods();
-   }
-
-   /** The mob a part of a mob with many parts belongs to, one of those from Level.dragonParts(). */
-   public static Entity partParent(Entity part) {
-      return ((PartEntity<?>) part).getParent();
    }
 
    public static Path configDir() {

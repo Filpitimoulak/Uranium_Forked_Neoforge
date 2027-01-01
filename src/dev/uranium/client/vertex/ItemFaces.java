@@ -2,6 +2,7 @@ package dev.uranium.client.vertex;
 
 import com.google.common.collect.MapMaker;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
+import dev.uranium.client.loader.ClientGameDifferences;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -23,6 +24,8 @@ public final class ItemFaces {
    private static final Class<?> FIXED = List.of(1, 2, 3).getClass();
    private static final Class<?> SMALL_FIXED = List.of(1).getClass();
    private static final Map<List<BakedQuad>, ItemFaces> KNOWN = new MapMaker().weakKeys().makeMap();
+   /** For faces that have more than a slice can hold. The game draws them. */
+   private static final ItemFaces NOT_PLAIN = new ItemFaces(List.of());
    private final ItemFaces.Slice[] slices;
 
    private ItemFaces(List<BakedQuad> quads) {
@@ -47,11 +50,11 @@ public final class ItemFaces {
       if ((quads.getClass() == FIXED || quads.getClass() == SMALL_FIXED) && !quads.isEmpty()) {
          ItemFaces faces = KNOWN.get(quads);
          if (faces == null) {
-            faces = new ItemFaces(quads);
+            faces = quads.stream().allMatch(ClientGameDifferences::isPlain) ? new ItemFaces(quads) : NOT_PLAIN;
             KNOWN.put(quads, faces);
          }
 
-         return faces;
+         return faces != NOT_PLAIN ? faces : null;
       } else {
          return null;
       }

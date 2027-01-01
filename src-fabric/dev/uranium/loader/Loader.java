@@ -1,8 +1,6 @@
 package dev.uranium.loader;
 
 import java.nio.file.Path;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -44,11 +42,6 @@ public final class Loader {
    /** Every mod, also those inside another one. */
    public static List<Mod> allMods() {
       return FabricLoader.getInstance().getAllMods().stream().map(Loader::mod).toList();
-   }
-
-   /** The mob a part of a mob with many parts belongs to, one of those from Level.dragonParts(). */
-   public static Entity partParent(Entity part) {
-      return ((EnderDragonPart) part).parentMob;
    }
 
    public static Path configDir() {

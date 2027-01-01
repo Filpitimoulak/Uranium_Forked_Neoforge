@@ -1,5 +1,6 @@
 package dev.uranium.world;
 
+import dev.uranium.loader.GameDifferences;
 import it.unimi.dsi.fastutil.HashCommon;
 import java.util.Arrays;
 import net.minecraft.core.BlockPos;
@@ -172,7 +173,7 @@ public final class WirePower {
 
       BlockPos pos = this.pos(dx, dy, dz);
       int signal = state.getSignal(this.level, pos, direction);
-      if (signal < 15 && state.isRedstoneConductor(this.level, pos)) {
+      if (signal < 15 && GameDifferences.handsPowerOn(state, this.level, pos, direction)) {
          for (Direction side : DIRECT) {
             int x = dx + side.getStepX();
             int y = dy + side.getStepY();
