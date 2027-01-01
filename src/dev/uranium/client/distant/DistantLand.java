@@ -1239,7 +1239,10 @@ public final class DistantLand {
          }
 
          this.getFiner(now);
-         int wanted = (int)Math.clamp(pixels / Detail.most(), 32.0, Math.min(4096.0, this.finest));
+         // After joining, the game opens the view from nothing within half a second. The land would keep the detail of whatever frame it was chosen in, another
+         // one each time. So the first choice is for the view the player has set, and no later one is finer than that.
+         double usual = Zoom.usual() * Minecraft.getInstance().getWindow().getHeight() / 2.0;
+         int wanted = (int)Math.clamp((this.detail == 0 ? usual : Math.min(pixels, usual)) / Detail.most(), 32.0, Math.min(4096.0, this.finest));
          boolean zoomed = wanted > this.detail * 1.25F
             || wanted < this.detail * 0.8F
             || closer != this.times && (closer == 1.0 || Math.abs(closer / this.times - 1.0) > 0.25);

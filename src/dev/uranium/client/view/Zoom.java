@@ -62,6 +62,11 @@ public final class Zoom {
       return LENS.times() > 1.0;
    }
 
+   /** How far away the screen would be, in halves of its height, in the field of view the player has set. What the game does to it while one runs, flies or joins is left out. */
+   public static double usual() {
+      return 1.0 / Math.tan(Math.toRadians(Minecraft.getInstance().options.fov().get().intValue()) / 2.0);
+   }
+
    public static double times(double scale) {
       return Lens.times(Math.abs(scale), Minecraft.getInstance().options.fov().get().intValue(), LENS.times());
    }
