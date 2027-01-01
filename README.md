@@ -7,7 +7,7 @@
 
 | Minecraft | Loader | Uranium |
 |---|---|---|
-| 26.4.1 | NeoForge 26.4.1.3-beta or newer, Java 25 | 0.1.2+test17h |
+| 26.4.1 | NeoForge 26.4.1.3-beta or newer, Java 25 | 0.1.2+test17h.hotfix1 |
 
 One mod for performance on Minecraft 26.4.1, with distant land, menus of its own and a zoom. What it does is the original's, see their README.
 
@@ -17,9 +17,11 @@ This version is NeoForge only. [CHANGES.md](CHANGES.md) explains what is differe
 
 **It is still in testing**, like the original. Back up your world first.
 
+Press H in the game when you see a fault. It saves a picture and a text into the folder `uranium-reports`. Nothing is sent by itself, but look into it first: it shows where you are and the seed of your world.
+
 ## What it works with
 
-Sodium and Lithium can stay: Uranium turns off its own parts that would do the same thing twice. Other mods are asked wherever NeoForge lets them decide, the same as without Uranium.
+Sodium and Lithium can stay: Uranium turns off its own parts that would do the same thing twice. Distant Land does not work next to Sodium, and Iris is not supported, as in the original. Other mods are asked wherever NeoForge lets them decide, the same as without Uranium.
 
 Not in this version, because they only exist on Fabric: the Mod Menu entry, support for blocks drawn through Fabric's renderer, and the checks for armor layers added through Fabric API.
 
