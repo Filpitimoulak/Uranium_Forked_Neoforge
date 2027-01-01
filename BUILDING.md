@@ -1,17 +1,17 @@
 # Building Uranium
 
-You need Java 25 (a JDK) and git. The first build needs the internet, because Gradle fetches Minecraft 26.4.1 and NeoForge. Later ones don't.
+You need Java 25 (a JDK), git and [Gradle](https://gradle.org) 9.9.4, all on the path. The first build needs the internet, because Gradle fetches Minecraft 26.4.1 and NeoForge. Later ones don't.
 
-    gradlew build
+    gradle build
 
-The jar is `build/libs/uranium-26.4.1-<version>.jar`. The version stands in `gradle.properties` as `mod_version`, NeoForge's as `neo_version`. `neo_oldest_version` is the oldest NeoForge the jar starts on, and only a start of the game on that version may lower it. `gradlew runClient` and `gradlew runServer` start the game with it.
+The jar is `build/libs/uranium-neoforge-26.4.1-<version>.jar`. The version stands in `gradle.properties` as `mod_version`, NeoForge's as `neo_version`. `neo_oldest_version` is the oldest NeoForge the jar starts on, and only a start of the game on that version may lower it. `gradle runClient` and `gradle runServer` start the game with it.
 
 | Path | What it is |
 |---|---|
 | `src/` | All of the mod's code, for client and server |
 | `resources/` | What goes into the jar as it is: texts, pictures, sounds, shaders, the lists of mixins, the license, `META-INF/neoforge.mods.toml` and the access transformer |
 
-The same source and the same JDK give a jar with the same content each time, except for `uranium/commit.txt` in it, which names the commit it was built from. In a folder without git it says "not known".
+The jar carries `uranium/commit.txt`, which names the commit it was built from. In a folder without git it says "not known".
 
 To compare two jars by content, save this as `compare.py` and run `python3 compare.py A.jar B.jar`. It names every file that differs or is only in one of them:
 

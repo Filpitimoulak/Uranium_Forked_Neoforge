@@ -3,7 +3,7 @@
 [Uranium](https://github.com/zogey/Uranium) is written for Fabric. This page says what was changed to make it a NeoForge mod, and why each
 thing was done the way it was. What the mod does for the player is unchanged.
 
-State: Uranium 0.1.2+test17h (their commit 7f31a6c), built with NeoForge 26.4.1.9-beta.
+Changed by the owner of this repository with an AI agent, from 31 December 2026 on. State: Uranium 0.1.2+test17h (their commit 7f31a6c), built with NeoForge 26.4.1.9-beta.
 
 ## Why native code and not a translation layer
 

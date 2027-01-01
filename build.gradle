@@ -6,7 +6,8 @@ plugins {
 
 version = project.mod_version
 group = 'dev.uranium'
-base { archivesName = "uranium-${minecraft_version}" }
+// "neoforge" in the name: nobody should take this jar for the original's.
+base { archivesName = "uranium-neoforge-${minecraft_version}" }
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 sourceSets {
