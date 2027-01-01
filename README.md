@@ -1,63 +1,40 @@
-# Uranium
+# Uranium for NeoForge
 
-[![Nightly](https://github.com/zogey/Uranium/actions/workflows/nightly.yml/badge.svg?branch=nightly)](https://github.com/zogey/Uranium/actions/workflows/nightly.yml)
+> [!NOTE]
+> This is an unofficial NeoForge version of [zogey/Uranium](https://github.com/zogey/Uranium), which is written for Fabric. All credit goes to its team. Please don't report problems with this version to them, report them here.
 
-One mod for performance on Minecraft 26.4.1 NeoForge. You usually need like ten different mods to get good FPS because each one only fixes its own part, so we are putting all of that in Uranium and it should still feel like vanilla when you play.
+| Minecraft | Loader | Uranium |
+|---|---|---|
+| 26.4.1 | NeoForge 26.4.1.3-beta or newer, Java 25 | 0.1.2+test17h |
 
-There is more than FPS in it though. Distant Land shows terrain way past your render distance, there are new menus and you can zoom too.
+One mod for performance on Minecraft 26.4.1, with distant land, menus of its own and a zoom. What it does is the original's, see their README.
 
-**Distant Land is off when you start for the first time.** Turn it on in Options, Video Settings, Uranium Settings, LOD Settings, Distant Land. With Uranium's own menus it's Options, Video Settings, LOD Settings, Distant Land.
+This version is NeoForge only. There is no Fabric code in it and no layer that translates between the two loaders: every place where the mod meets the game was checked against NeoForge's own version of the game. [CHANGES.md](CHANGES.md) explains what is different from the original and why it was done this way.
 
-**Its still in testing** so expect some bugs and please backup your world first.
+**Distant Land is off when you start for the first time.** Turn it on in Options, Video Settings, LOD Settings, Distant Land.
+
+**It is still in testing**, like the original. Back up your world first.
+
+## What it works with
+
+Sodium and Lithium can stay: Uranium turns off its own parts that would do the same thing twice. Other mods are asked wherever NeoForge lets them decide, the same as without Uranium.
+
+Not in this version, because they only exist on Fabric: the Mod Menu entry, support for blocks drawn through Fabric's renderer, and the checks for armor layers added through Fabric API.
 
 ## Install
 
-Get NeoForge 26.4.1.9-beta or newer for 26.4.1 (with Java 25) and put the jar in your mods folder, but remove the old Uranium jar if you had one before.
+Put the jar into `mods` and take an older Uranium jar out first.
 
-Sodium and Lithium can stay because Uranium just turns off its own parts that would do the same thing twice.
+## Build
 
-## Found a bug?
+`gradlew build` with JDK 25. The jar is `build/libs/uranium-26.4.1-<version>.jar`. [BUILDING.md](BUILDING.md) has the details.
 
-Tell us in the issues with the Bug form, and a `latest.log` plus a screenshot helps us a lot. In [CONTRIBUTING.md](CONTRIBUTING.md) we wrote how you can find which part is causing it.
+## Updating to a new Uranium
 
-If its something dangerous like stealing a login then dont post it in the issues, use [SECURITY.md](SECURITY.md) for that.
-
-## Building
-
-Run `gradlew build`, everything you need before that is in [BUILDING.md](BUILDING.md).
-
-## Where things go
-
-| Path | Contents |
-|---|---|
-| `src/` | The code of the mod |
-| `resources/` | Texts, pictures, sounds and shader files that go into the jar |
-| `docs/` | [How a change reaches a release](docs/release-flow.md) and the [known faults](docs/release/known-faults.md) |
-| `.github/` | Issue forms, CI, the merge bot and the release workflows |
-
-Jars stay out of the repository, and CI rejects them.
-
-## Branches
-
-| Branch | What it holds |
-|---|---|
-| `nightly` | The latest merged work. Pull requests go here. |
-| `main` | The last `nightly` commit that passed CI. Release candidates are made from it. |
-
-## Forked ports
-
-| Contributor | Version/Loader | Link |
-| --- | --- | ---|
-| `sheeno123` | 1.20.1 (Fabric/Forge-47), 1.21.1 (Neoforge 21.1, Fabric) | [Repository](https://github.com/sheeno123/Uranium/tree/backports) |
-
-*These are unofficial and not made by us, so please report bugs with them in their own repository.*
-
-## Contributing
-
-Pick an issue with the label `approved`, fork the repository and open a pull request into `nightly`. [CONTRIBUTING.md](CONTRIBUTING.md) has the details.
+A new version of the original is merged into this source and checked again, the same way every time. Two scripts in `tools/neoforge/` do the checking: one looks for anything left of Fabric, the other compares every mixin with NeoForge's changes to the game.
 
 ## License
 
-Uranium is under the [GNU LGPL, version 3 only](LICENSE). The LGPL builds on the [GNU GPL, version 3](LICENSES/GPL-3.0.txt). Things that come from other people are listed in [NOTICE.md](NOTICE.md).
+LGPL-3.0-only, see [LICENSE](LICENSE), like Uranium. What comes from other people is listed in [NOTICE.md](NOTICE.md).
 
 Uranium is not an official Minecraft product and Mojang and Microsoft have nothing to do with it.

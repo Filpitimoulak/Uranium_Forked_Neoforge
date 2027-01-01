@@ -1,0 +1,122 @@
+# Verdicts for tools/neo-mixin-report.py. One line for each finding: <id> <ok|changed|lost>: <why>.
+# Written after reading NeoForge's change and Uranium's code at that place. NeoForge 26.4.1.9-beta, Uranium 0.1.2+test17h.
+06e47ed5 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. The hook is at the head of keyPress, before NeoForge's key events.
+19069de6 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. The hook is at the head of keyPress, before NeoForge's key events.
+8370965a ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. The hook is at the head of keyPress, before NeoForge's key events.
+4f8a5e0e ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. core/MinecraftMixin changes one value in the constructor that NeoForge does not touch.
+8b5ed6a6 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. core/MinecraftMixin changes one value in the constructor that NeoForge does not touch.
+8b896911 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. core/MinecraftMixin changes one value in the constructor that NeoForge does not touch.
+99d7b5eb ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. core/MinecraftMixin changes one value in the constructor that NeoForge does not touch.
+9af5e025 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. core/MinecraftMixin changes one value in the constructor that NeoForge does not touch.
+a07129f3 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. core/MinecraftMixin changes one value in the constructor that NeoForge does not touch.
+a6dfb942 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. core/MinecraftMixin changes one value in the constructor that NeoForge does not touch.
+b01071da ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. core/MinecraftMixin changes one value in the constructor that NeoForge does not touch.
+c9a343dc ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. core/MinecraftMixin changes one value in the constructor that NeoForge does not touch.
+e1b6694f ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. core/MinecraftMixin changes one value in the constructor that NeoForge does not touch.
+ef9e6629 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. Two hooks at the head of close.
+6aec6a55 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. Hook at the head of disconnect.
+ce91b32a ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. Hook at the head of disconnect.
+51841dc3 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. Eight hooks in renderFrame at head, end and at calls NeoForge did not add.
+c5cf6156 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. Eight hooks in renderFrame at head, end and at calls NeoForge did not add.
+fd217563 ok: gui_size wraps Window.setGuiScale and always calls it. NeoForge's resize event and null checks are around other lines.
+f7d94a46 ok: chunks.arriving wraps processQueuedPackets and always calls it, at once or in shares. NeoForge's pause event is another line.
+49621a7d ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. Hooks at head and end of tick, outside NeoForge's tick events.
+4fd15871 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. Hooks at head and end of tick, outside NeoForge's tick events.
+68e56404 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. Hooks at head and end of tick, outside NeoForge's tick events.
+c06e4794 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. Hooks at head and end of tick, outside NeoForge's tick events.
+14bd90eb ok: view.zoom leaves the whole of onScroll out only while the zoom key is held, NeoForge's scroll events with it, which is what the key is for. view.developer only changes a clamp.
+20005573 ok: view.zoom leaves the whole of onScroll out only while the zoom key is held, NeoForge's scroll events with it, which is what the key is for. view.developer only changes a clamp.
+86a0f2f4 ok: view.zoom wraps LocalPlayer.turn and always calls it. NeoForge's sensitivity event is before it.
+42a094ed ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. replace_vanilla_screens changes the new screen at the head of setScreen, so NeoForge's Opening and Closing events see Uranium's screen.
+db26647f ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. replace_vanilla_screens changes the new screen at the head of setScreen, so NeoForge's Opening and Closing events see Uranium's screen.
+78b88310 ok: view.report_key leaves chat, sidebar and title out of the report picture on purpose. NeoForge's chat position event is only for drawing the chat.
+1a905280 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. view.developer adds at the end of extractRenderState, after NeoForge's layers.
+80c1beba ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. 
+7e16a123 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. 
+e4ae9946 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. 
+04651cac ok: threads.startup takes the place of DataFixers.optimize only. None of NeoForge's changes in main is at that call.
+185eee42 ok: threads.startup takes the place of DataFixers.optimize only. None of NeoForge's changes in main is at that call.
+1d79658a ok: threads.startup takes the place of DataFixers.optimize only. None of NeoForge's changes in main is at that call.
+db527721 ok: threads.startup takes the place of DataFixers.optimize only. None of NeoForge's changes in main is at that call.
+cc7b33a3 ok: chunks.unpacking wraps LevelChunk.replaceWithPacketData and always calls it. NeoForge's ChunkEvent.Load is the line after.
+8f34da09 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. 
+d10a8218 ok: entities.resting wraps only entity.tick(). NeoForge's EntityTickEvent before and after it still fire. What resting does in place of the tick has its own findings.
+f0c828f0 ok: particles.light wraps extract and always calls it.
+69245992 ok: entities.player_room wraps the first room check in aiStep. NeoForge's changes are at other lines.
+be7ce306 ok: entities.player_room wraps the first room check in aiStep. NeoForge's changes are at other lines.
+f88531ab ok: entities.player_room wraps the first room check in aiStep. NeoForge's changes are at other lines.
+27f2df54 ok: The wraps in renderLevel are around ProjectionMatrixBuffer.getBuffer and bobView and always call them. NeoForge's AfterLevel event is another line.
+4d17de9e ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. The changed argument is WorldBorderRenderer.prepare's. NeoForge's new prepare calls belong to other classes.
+e1dfac40 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. The changed argument is WorldBorderRenderer.prepare's. NeoForge's new prepare calls belong to other classes.
+2ea8f015 ok: chunks.meshing wraps BlockPos.betweenClosed and hands the game the same blocks. NeoForge's extra geometry and fluid renderers are other lines.
+c2d1681d ok: chunks.meshing wraps BlockPos.betweenClosed and hands the game the same blocks. NeoForge's extra geometry and fluid renderers are other lines.
+fc2ec603 changed: NeoForge moved the body of compile into a new method with a List at the end. chunks/meshing/SectionCompilerMixin and timers/SectionCompilerMixin name that one.
+b400218e ok: chunks.upload_wait wraps Thread.onSpinWait only.
+8da23523 ok: chunks.upload_wait wraps Thread.onSpinWait only.
+8618f540 ok: entities.out_of_sight calls Frustum.isVisible first. A box without end is not hidden by OutOfSight: its first section is not loaded, and that returns false.
+332ee485 changed: NeoForge asks for the name of every mob in every frame for its event. entities.asked_names (only in this port) hands the event a name that is put together when somebody reads it.
+9e8180ae ok: entities.render_prep wraps EntityModel.setupAnim. NeoForge's RenderLivingEvent before and after still fire.
+bbd1829c ok: entities.render_prep wraps EntityModel.setupAnim. NeoForge's RenderLivingEvent before and after still fire.
+8d53cf3c ok: The wraps in extract are around an iterator, hasAllNeighbors and repositionCamera. NeoForge's custom renderers, its event and the extra geometry are other lines.
+d6716365 ok: The wraps in extract are around an iterator, hasAllNeighbors and repositionCamera. NeoForge's custom renderers, its event and the extra geometry are other lines.
+b333d1e5 ok: terrain.draw_lists wraps the iterator over sections. NeoForge's frustum check for block entities runs for each one the iterator gives.
+ea86c368 ok: terrain.draw_lists wraps the iterator over sections. NeoForge's frustum check for block entities runs for each one the iterator gives.
+f85f4677 ok: terrain.draw_lists wraps the iterator over sections. NeoForge's frustum check for block entities runs for each one the iterator gives.
+b9a02b9f ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. 
+8ce92d7b ok: view.water_mask leaves prepare out for a target nobody reads. NeoForge's stencil clear is part of that prepare and is not needed for it either.
+f24b0874 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. It counts chunk packets before Queue.add.
+ffe4e5bf ok: NeoForge's second scheduleIfPossible takes a Runnable. Uranium's hook has the parameters of the first one, and chunks.arriving knows NeoForge's tasks in the queue (uranium$isChunk).
+01d9e409 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. 
+1bd7f122 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. 
+c2365d63 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. 
+c2d73047 ok: entities.player_room wraps the room checks. NeoForge's forced pose returns before them.
+14745b45 ok: world.chunk_tickets wraps Iterator.remove and the two updates. NeoForge's lines for natural spawning are between them, untouched.
+b7e43e50 ok: world.chunk_tickets wraps Iterator.remove and the two updates. NeoForge's lines for natural spawning are between them, untouched.
+fea65540 ok: world.chunk_tickets wraps Iterator.remove and the two updates. NeoForge's lines for natural spawning are between them, untouched.
+b3a5e1e3 changed: NeoForge added a position check to the block search. generation/fixed_trees/BlockScanUtilsMixin names NeoForge's methods and passes the position check on.
+89586b58 changed: NeoForge added a position check to the block search. generation/fixed_trees/BlockScanUtilsMixin names NeoForge's methods and passes the position check on.
+99c255c7 changed: NeoForge added a position check to the block search. generation/fixed_trees/BlockScanUtilsMixin names NeoForge's methods and passes the position check on.
+dd63b8a0 changed: NeoForge added a position check to the block search. generation/fixed_trees/BlockScanUtilsMixin names NeoForge's methods and passes the position check on.
+3564d1d1 ok: world.still_chests leaves the tick of a closed chest out on the client, NeoForge's time tracking of that tick with it. world.chest_state wraps two questions inside.
+d85998d6 ok: world.still_chests leaves the tick of a closed chest out on the client, NeoForge's time tracking of that tick with it. world.chest_state wraps two questions inside.
+83c57d07 ok: chunks.unpacking skips LevelChunkSection.read when it has read the section already. NeoForge's handleUpdateTag for block entities is another line.
+b5117512 ok: chunks.unpacking skips LevelChunkSection.read when it has read the section already. NeoForge's handleUpdateTag for block entities is another line.
+36914da6 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. 
+bc067d18 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. 
+9fea4dd4 ok: generation.fixed_trees holds an ore block back and sets it later through the game's own setBlockState, so NeoForge's count runs then.
+a9c2b720 ok: generation.fixed_trees holds an ore block back and sets it later through the game's own setBlockState, so NeoForge's count runs then.
+709be967 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. Hooks at the return of setBlockState and recalcBlockCounts.
+e9a9bea4 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. Hooks at the return of setBlockState and recalcBlockCounts.
+0a98fc82 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. Hooks at the return of setBlockState and recalcBlockCounts.
+5a123bdb ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. Hooks at the return, which add Uranium's own entry to the saved chunk.
+4fb466de ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. Hooks at the return, which add Uranium's own entry to the saved chunk.
+a1616b55 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. Hooks at the return, which add Uranium's own entry to the saved chunk.
+ce6931be ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. Hooks at the return, which add Uranium's own entry to the saved chunk.
+ec790ffe ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. Hooks at the return, which add Uranium's own entry to the saved chunk.
+9ddf3378 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. Hooks at the return, which add Uranium's own entry to the saved chunk.
+a2d18c20 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. world.path_finding only shortens the list of PathType.values(). NeoForge's questions to block and fluid are before and after.
+d4c58e98 ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. world.path_finding only shortens the list of PathType.values(). NeoForge's questions to block and fluid are before and after.
+fec9bd7a ok: Uranium only adds code here and takes none of the game's out, so NeoForge's lines still run. world.path_finding only shortens the list of PathType.values(). NeoForge's questions to block and fluid are before and after.
+f12453aa ok: clip is in BlockGetter, which Level and ServerLevel inherit. NeoForge does not change it.
+0138d161 ok: clip is in BlockGetter, which Level and ServerLevel inherit. NeoForge does not change it.
+57f8e9b9 changed: NeoForge lets a quad carry its own colors and normals. client/vertex/PlainFaces asks for them, and ItemFaces and BufferBuilderMixin go the game's way for such a quad.
+f62adeda ok: entities.kept_states keeps the state the game's own extractRenderState made, with NeoForge's isInSwimmableLiquid in it.
+6f7478b5 ok: entities.resting only stands in while no fluid is near the animal (nearFluid), so which fluid pushes whom is never asked.
+1604991a ok: entities.resting only stands in while no fluid is near the animal (nearFluid), so which fluid pushes whom is never asked.
+8e638fb7 ok: NeoForge's breathing hook is in the server half of baseTick. entities.resting is client only.
+b11f225a ok: entities.resting only stands in while the animal has no effects (activeEffects is empty), so none can end.
+022f9615 ok: NeoForge's griefing event is in the server half of Mob.aiStep. entities.resting is client only.
+467e22a3 ok: NeoForge ticks the armor an animal wears. entities.resting only stands in while the animal wears nothing (equipment is empty).
+2babd7d4 ok: world/Blast calls the calculator's getBlockExplosionResistance, which is NeoForge's, once for each block.
+2eb25a62 changed: NeoForge lets every mob have parts, not only the dragon. world/SolidMobs reads PartEntity and getParent. world.pushing only stands in while the level has no parts.
+add1392d changed: NeoForge lets every mob have parts, not only the dragon. world/SolidMobs reads PartEntity and getParent. world.pushing only stands in while the level has no parts.
+c52a38c8 changed: NeoForge lets every mob have parts, not only the dragon. world/SolidMobs reads PartEntity and getParent. world.pushing only stands in while the level has no parts.
+2eb98800 changed: NeoForge lets a block decide whether it passes weak power on. world/WirePower asks state.shouldCheckWeakPower where the game does.
+7c87691f ok: chunks.buried_blocks skips a block only when all six neighbours are full solid blocks. The game draws no face of it then either, with or without NeoForge's extra question to the neighbour.
+b213d009 ok: chunks.buried_blocks skips a block only when all six neighbours are full solid blocks. The game draws no face of it then either, with or without NeoForge's extra question to the neighbour.
+543ad48c changed: entities.kept_states reuses an animal's render state between ticks. client/entity/KeptStates.take now runs RenderStateExtensions.onUpdateEntityRenderState on a reused state, as NeoForge does on a new one.
+148f46e1 changed: NeoForge stores the partial tick in the render state. client/entity/KeptStates.take now writes it into a reused state.
+1d3c3443 changed: NeoForge asks other mods in every frame whether a name is shown. client/entity/KeptStates.take now posts the same event, and a mod that wants a name gets the game's own way for that frame. entities.asked_names hands the event a name that is put together on reading.
+6aea9f0c changed: NeoForge swaps a face shape that is a full square for Shapes.block(). world/BlockShapeCache.faceOcclusionShapes now does the same three lines.
+d8b8bfa9 changed: NeoForge counts a section's blocks with isEmpty() in place of isAir(). generation/block_columns/LevelChunkSectionMixin.uranium$count now does too.
+e18a36a6 changed: NeoForge counts a section's blocks with isEmpty() in place of isAir(). generation/block_columns/LevelChunkSectionMixin.uranium$count now does too.
