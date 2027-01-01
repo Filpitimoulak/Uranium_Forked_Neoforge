@@ -9,7 +9,7 @@
 
 One mod for performance on Minecraft 26.4.1, with distant land, menus of its own and a zoom. What it does is the original's, see their README.
 
-This version is NeoForge only. There is no Fabric code in it and no layer that translates between the two loaders: every place where the mod meets the game was checked against NeoForge's own version of the game. [CHANGES.md](CHANGES.md) explains what is different from the original and why it was done this way.
+This version is NeoForge only. [CHANGES.md](CHANGES.md) explains what is different from the original and why it was done this way.
 
 **Distant Land is off when you start for the first time.** Turn it on in Options, Video Settings, LOD Settings, Distant Land.
 
@@ -21,20 +21,16 @@ Sodium and Lithium can stay: Uranium turns off its own parts that would do the s
 
 Not in this version, because they only exist on Fabric: the Mod Menu entry, support for blocks drawn through Fabric's renderer, and the checks for armor layers added through Fabric API.
 
-## Install
-
-Put the jar into `mods` and take an older Uranium jar out first.
-
 ## Build
 
 `gradlew build` with JDK 25. The jar is `build/libs/uranium-26.4.1-<version>.jar`. [BUILDING.md](BUILDING.md) has the details.
 
-## Updating to a new Uranium
+## Install
 
-A new version of the original is merged into this source and checked again, the same way every time. Two scripts in `tools/neoforge/` do the checking: one looks for anything left of Fabric, the other compares every mixin with NeoForge's changes to the game.
+Put the jar into `mods` and take an older Uranium jar out first.
 
 ## License
 
-LGPL-3.0-only, see [LICENSE](LICENSE), like Uranium. What comes from other people is listed in [NOTICE.md](NOTICE.md).
+LGPL-3.0-only, see [LICENSE](LICENSE). What comes from other people is listed in [NOTICE.md](NOTICE.md).
 
 Uranium is not an official Minecraft product and Mojang and Microsoft have nothing to do with it.
