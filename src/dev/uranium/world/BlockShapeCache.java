@@ -126,7 +126,12 @@ public final class BlockShapeCache {
       VoxelShape[] result = new VoxelShape[DIRECTIONS.length];
 
       for (Direction direction : DIRECTIONS) {
-         result[direction.ordinal()] = occlusion.getFaceShape(direction);
+         VoxelShape face = occlusion.getFaceShape(direction);
+         // As NeoForge's initCache does: a face that is a whole square becomes the one shared full shape, which later checks know at once.
+         if (face != Shapes.empty() && face != Shapes.block() && Block.isShapeFullBlock(face)) {
+            face = Shapes.block();
+         }
+         result[direction.ordinal()] = face;
       }
 
       synchronized (OCCLUSION_LOCK) {

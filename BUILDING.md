@@ -4,7 +4,7 @@ You need Java 25 (a JDK) and git. The first build needs the internet, because Gr
 
     gradlew build
 
-The jar is `build/libs/uranium-26.4.1-<version>.jar`. The version stands in `gradle.properties` as `mod_version`, NeoForge's as `neo_version`. `gradlew runClient` and `gradlew runServer` start the game with it.
+The jar is `build/libs/uranium-26.4.1-<version>.jar`. The version stands in `gradle.properties` as `mod_version`, NeoForge's as `neo_version`. `neo_oldest_version` is the oldest NeoForge the jar starts on, and only a start of the game on that version may lower it. `gradlew runClient` and `gradlew runServer` start the game with it.
 
 | Path | What it is |
 |---|---|

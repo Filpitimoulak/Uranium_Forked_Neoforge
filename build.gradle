@@ -46,8 +46,8 @@ def commitFile = tasks.register('commitFile') {
 
 processResources {
 	inputs.property 'version', project.version
-	inputs.property 'neo_version', project.neo_version
-	filesMatching('META-INF/neoforge.mods.toml') { expand 'version': project.version, 'neo_version': project.neo_version }
+	inputs.property 'neo_oldest_version', project.neo_oldest_version
+	filesMatching('META-INF/neoforge.mods.toml') { expand 'version': project.version, 'neo_oldest_version': project.neo_oldest_version }
 	from(commitFile)
 }
 

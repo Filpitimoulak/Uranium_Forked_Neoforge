@@ -94,7 +94,8 @@ abstract class LevelChunkSectionMixin implements FillableSection {
 
    @Unique
    private void uranium$count(BlockState block, int blocks) {
-      if (!block.isAir()) {
+      // isEmpty and not isAir, as NeoForge's setBlockState counts: a mod's own kind of air may say that it is not empty, and then it counts.
+      if (!block.isEmpty()) {
          this.nonEmptyBlockCount += (short)blocks;
          if (block.isRandomlyTicking()) {
             this.tickingBlockCount += (short)blocks;

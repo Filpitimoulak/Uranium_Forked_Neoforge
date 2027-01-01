@@ -18,6 +18,9 @@ import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.animal.rabbit.Rabbit;
 import net.minecraft.world.entity.animal.sheep.Sheep;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.RenderNameTagEvent;
+import net.neoforged.neoforge.client.renderstate.RenderStateExtensions;
+import net.neoforged.neoforge.common.NeoForge;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -101,6 +104,13 @@ public final class KeptStates {
          return null; // another mod has put it there
       }
 
+      // NeoForge asks other mods in every frame whether a name is shown. One that wants a name here gets the game's own way.
+      RenderNameTagEvent.CanRender asked = new RenderNameTagEvent.CanRender(mob, state, mob.getDisplayName(), renderer, partialTicks);
+      NeoForge.EVENT_BUS.post(asked);
+      if (asked.canRender().isTrue()) {
+         return null;
+      }
+      state.partialTick = partialTicks; // NeoForge keeps it in the state and hands it to other mods
       state.ageInTicks = mob.tickCount + partialTicks;
       turn(mob, state, partialTicks);
       if (state instanceof ChickenRenderState chicken) {
@@ -129,6 +139,8 @@ public final class KeptStates {
          renderer.extractShadow(state, Minecraft.getInstance(), mob.level());
       }
 
+      // What other mods add to a state through NeoForge, they add in every frame, also to one that is used again.
+      RenderStateExtensions.onUpdateEntityRenderState(renderer, mob, state);
       return state;
    }
 
