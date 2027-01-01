@@ -1,8 +1,7 @@
 package dev.uranium.client.menu.page.options;
 
-import dev.uranium.loader.Loader;
-
 import dev.uranium.Uranium;
+import dev.uranium.compat.Mods;
 import java.util.HashSet;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
@@ -14,7 +13,7 @@ final class OtherMods {
    }
 
    static <T> @Nullable T ask(String mod, OtherMods.Question<T> question) {
-      if (Loader.isLoaded(mod) && !CHANGED.contains(mod)) {
+      if (Mods.isLoaded(mod) && !CHANGED.contains(mod)) {
          try {
             return question.ask();
          } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {

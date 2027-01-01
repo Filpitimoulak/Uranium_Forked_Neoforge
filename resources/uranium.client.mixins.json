@@ -13,9 +13,6 @@
 		"chunks.biome_colors.RenderSectionRegionMixin",
 		"chunks.block_entities.SectionCopyMixin",
 		"chunks.buried_blocks.SectionCompilerMixin",
-		"chunks.fabric_blocks.BakedQuadMixin",
-		"chunks.fabric_blocks.FabricRendererMixin",
-		"chunks.fabric_blocks.SectionCompilerMixin",
 		"chunks.meshing.BlockModelLighterCacheMixin",
 		"chunks.meshing.RenderSectionRegionMixin",
 		"chunks.meshing.SectionCompilerMixin",
@@ -99,7 +96,6 @@
 		"entities.late_poses.ModelPartMixin",
 		"entities.model_vertices.CubeMixin",
 		"entities.model_vertices.PoseMixin",
-		"entities.names.LivingEntityRendererMixin",
 		"entities.names.MobRendererMixin",
 		"entities.out_of_sight.EntityRendererMixin",
 		"entities.out_of_sight.SectionOcclusionGraphMixin",
@@ -237,7 +233,11 @@
 		"view.zoom.GameRendererMixin",
 		"view.zoom.MinecraftMixin",
 		"view.zoom.MouseHandlerMixin",
-		"view.zoom.OptionsMixin"
+		"view.zoom.OptionsMixin",
+		"entities.asked_names.CanRenderMixin",
+		"entities.asked_names.EntityRendererInvoker",
+		"entities.asked_names.EntityRendererMixin",
+		"entities.small_tables.BaseRenderStateMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -1,7 +1,5 @@
 package dev.uranium.mixin;
 
-import dev.uranium.loader.Loader;
-
 import dev.uranium.Uranium;
 import dev.uranium.compat.Conflicts;
 import dev.uranium.compat.OtherMods;
@@ -16,6 +14,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.fml.loading.FMLPaths;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
@@ -30,7 +30,7 @@ public final class UraniumMixinPlugin implements IMixinConfigPlugin {
       if (states == null) {
          OtherMods otherMods = new OtherMods();
          conflicts = otherMods.conflicts();
-         states = ModuleStates.load(Loader.configDir().resolve("uranium.properties"), otherMods);
+         states = ModuleStates.load(FMLPaths.CONFIGDIR.get().resolve("uranium.properties"), otherMods);
          report(states);
          if (otherMods.isInstalled("iris")) {
             Uranium.LOGGER.warn("Uranium doesn't support Iris. Shader packs may look wrong.");
@@ -93,9 +93,9 @@ public final class UraniumMixinPlugin implements IMixinConfigPlugin {
       LOADED.add(mixinPackage);
    }
 
-   /** Fabric leaves out a whole list with one quiet line if anything goes wrong while it is loaded. All lists are loaded before this is asked. */
+   /** A list of mixins that failed to load would only leave one quiet line in the log, so it is said loudly here. All lists are loaded before this is asked. */
    private static void lookForMissingLists() {
-      List<String> lists = Loader.isClient()
+      List<String> lists = FMLEnvironment.getDist().isClient()
          ? List.of("dev.uranium.mixin", "dev.uranium.client.mixin")
          : List.of("dev.uranium.mixin");
 
@@ -113,10 +113,6 @@ public final class UraniumMixinPlugin implements IMixinConfigPlugin {
    }
 
    public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
-      if (Loader.REPLACED_MIXINS.contains(mixinClassName)) {
-         return false;
-      }
-
       if (mixinClassName.startsWith("dev.uranium.client.mixin.timers.")) {
          return timers();
       }

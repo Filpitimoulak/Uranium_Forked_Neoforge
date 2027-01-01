@@ -2,7 +2,7 @@
 
 [![Nightly](https://github.com/zogey/Uranium/actions/workflows/nightly.yml/badge.svg?branch=nightly)](https://github.com/zogey/Uranium/actions/workflows/nightly.yml)
 
-One mod for performance on Minecraft 26.4.1 Fabric. You usually need like ten different mods to get good FPS because each one only fixes its own part, so we are putting all of that in Uranium and it should still feel like vanilla when you play.
+One mod for performance on Minecraft 26.4.1 NeoForge. You usually need like ten different mods to get good FPS because each one only fixes its own part, so we are putting all of that in Uranium and it should still feel like vanilla when you play.
 
 There is more than FPS in it though. Distant Land shows terrain way past your render distance, there are new menus and you can zoom too.
 
@@ -12,9 +12,9 @@ There is more than FPS in it though. Distant Land shows terrain way past your re
 
 ## Install
 
-Get Fabric Loader 0.20 or newer for 26.4.1 (with Java 25) and put the jar in your mods folder, but remove the old Uranium jar if you had one before.
+Get NeoForge 26.4.1.9-beta or newer for 26.4.1 (with Java 25) and put the jar in your mods folder, but remove the old Uranium jar if you had one before.
 
-Fabric API isnt needed for Uranium itself. Sodium and Lithium can stay because Uranium just turns off its own parts that would do the same thing twice.
+Sodium and Lithium can stay because Uranium just turns off its own parts that would do the same thing twice.
 
 ## Found a bug?
 
@@ -24,7 +24,7 @@ If its something dangerous like stealing a login then dont post it in the issues
 
 ## Building
 
-Run `python3 build.py`, everything you need before that is in [BUILDING.md](BUILDING.md).
+Run `gradlew build`, everything you need before that is in [BUILDING.md](BUILDING.md).
 
 ## Where things go
 
@@ -32,8 +32,6 @@ Run `python3 build.py`, everything you need before that is in [BUILDING.md](BUIL
 |---|---|
 | `src/` | The code of the mod |
 | `resources/` | Texts, pictures, sounds and shader files that go into the jar |
-| `stubs/` | A few interfaces of other mods, only for compiling |
-| `libraries/` | The small Gradle project that fetches Minecraft |
 | `docs/` | [How a change reaches a release](docs/release-flow.md) and the [known faults](docs/release/known-faults.md) |
 | `.github/` | Issue forms, CI, the merge bot and the release workflows |
 

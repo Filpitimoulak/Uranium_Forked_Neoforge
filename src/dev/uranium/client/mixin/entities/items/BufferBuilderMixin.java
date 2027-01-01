@@ -5,8 +5,8 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import dev.uranium.client.loader.ClientNeoforgeSpecific;
 import dev.uranium.client.vertex.DirectVertices;
+import dev.uranium.client.vertex.PlainFaces;
 import dev.uranium.client.vertex.WholeFace;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,7 +17,7 @@ abstract class BufferBuilderMixin implements VertexConsumer {
 	@Override
 	public void putBakedQuad(PoseStack.Pose pose, BakedQuad quad, QuadInstance instance) {
 		DirectVertices target = (DirectVertices) this;
-		if (!ClientNeoforgeSpecific.isPlain(quad)) {
+		if (!PlainFaces.isPlain(quad)) {
 			VertexConsumer.super.putBakedQuad(pose, quad, instance);
 		} else if (target.uranium$accepts(DefaultVertexFormat.ENTITY)) {
 			WholeFace.writeForEntity(target, pose, quad, instance);

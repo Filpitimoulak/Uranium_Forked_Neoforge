@@ -12,12 +12,12 @@ import net.minecraft.client.renderer.chunk.RenderSectionRegion;
 import net.minecraft.client.renderer.chunk.SectionCopy;
 import net.minecraft.client.renderer.chunk.VisGraph;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.util.BitStorage;
-import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.LightCoordsUtil.BrightnessGetter;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.level.BlockAndLightGetter;
 import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.LightLayer;
@@ -25,8 +25,8 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.Palette;
-import net.minecraft.world.level.chunk.PalettedContainer;
 import net.minecraft.world.level.chunk.PalettedContainer.Data;
+import net.minecraft.world.level.chunk.PalettedContainer;
 import org.jspecify.annotations.Nullable;
 
 public final class MeshSnapshot implements BrightnessGetter {
@@ -64,7 +64,6 @@ public final class MeshSnapshot implements BrightnessGetter {
    private final int[] visitRows = new int[256];
    private final int[][] tintLayers = new int[128][];
    private final @Nullable ColorResolver[] tints = new ColorResolver[8];
-   private final FabricBlocks fabricBlocks = new FabricBlocks(this);
    private @Nullable RenderSectionRegion region;
    private int minX;
    private int minY;
@@ -96,10 +95,6 @@ public final class MeshSnapshot implements BrightnessGetter {
          holder.uranium$setSnapshot(null);
          snapshot.region = null;
       }
-   }
-
-   public FabricBlocks fabricBlocks() {
-      return this.fabricBlocks;
    }
 
    private void attach(RenderSectionRegion region, BlockPos origin) {

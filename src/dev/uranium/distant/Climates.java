@@ -11,7 +11,7 @@ import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 
 /**
  * Asks the game itself for the sampler that biomes are picked with, but with far land's own numbers in it. Mods add what they need to a sampler where the
- * game makes it: Fabric API gives it the seed there, and its End doesn't know a biome without that. One made by hand has nothing of it.
+ * game makes it, and one made by hand has nothing of it.
  */
 final class Climates extends RandomState {
    // Null while the constructor of the game runs.

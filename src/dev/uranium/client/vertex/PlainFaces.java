@@ -1,13 +1,13 @@
-package dev.uranium.client.loader;
+package dev.uranium.client.vertex;
 
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.neoforged.neoforge.client.model.quad.BakedColors;
 import net.neoforged.neoforge.client.model.quad.BakedNormals;
 import org.joml.Vector3fc;
 
-/** What dev.uranium.loader.NeoforgeSpecific is for both sides, for what only the client has. A dedicated server must never come across this class. */
-public final class ClientNeoforgeSpecific {
-   private ClientNeoforgeSpecific() {
+/** Which faces Uranium may write itself. A face of a model can bring colors and normals of its own, and those are left to the game. */
+public final class PlainFaces {
+   private PlainFaces() {
    }
 
    /** Whether VertexConsumer.putBakedQuad draws a face by its direction and its tint alone. Here it can have colors and normals of its own too, and one that lies askew has. */

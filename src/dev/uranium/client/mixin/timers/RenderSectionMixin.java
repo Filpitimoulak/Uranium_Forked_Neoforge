@@ -1,7 +1,5 @@
 package dev.uranium.client.mixin.timers;
 
-import dev.uranium.loader.Loader;
-
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.uranium.client.timer.PassTimers;
@@ -27,7 +25,8 @@ abstract class RenderSectionMixin {
       }
    }
 
-   @Inject(method = {Loader.SECTION_COMPILE_ASYNC, Loader.SECTION_COMPILE_SYNC}, at = @At("HEAD"))
+   // The ones that take NeoForge's additional section renderers; those without them only hand over to them.
+   @Inject(method = {"compileAsync(Lnet/minecraft/client/renderer/chunk/RenderSectionRegion;Ljava/util/List;)V", "compileSync(Lnet/minecraft/client/renderer/chunk/RenderSectionRegion;Ljava/util/List;)V"}, at = @At("HEAD"))
    private void uranium$handedOut(CallbackInfo ci) {
       PassTimers.sectionHandedOut();
    }

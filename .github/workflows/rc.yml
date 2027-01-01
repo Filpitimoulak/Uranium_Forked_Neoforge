@@ -36,7 +36,7 @@ jobs:
       - name: Publish the candidate and open its trial issue
         run: |
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
-            echo "::error::The version in resources/fabric.mod.json is \"$VERSION\". Set it to the one you want to release, such as 0.1.3"
+            echo "::error::The mod_version in gradle.properties is \"$VERSION\". Set it to the one you want to release, such as 0.1.3"
             exit 1
           }
           if git rev-parse -q --verify "refs/tags/v$VERSION"; then
@@ -45,7 +45,7 @@ jobs:
           fi
           last=$(git tag -l "v$VERSION-rc.*" | sed 's/.*-rc\.//' | sort -n | tail -1)
           tag="v$VERSION-rc.$(( ${last:-0} + 1 ))"
-          minecraft=$(sed -n 's/^minecraft_version=//p' libraries/gradle.properties)
+          minecraft=$(sed -n 's/^minecraft_version=//p' gradle.properties)
           jar="uranium-$minecraft-${tag#v}.jar"
 
           mv built/uranium.jar "$jar"

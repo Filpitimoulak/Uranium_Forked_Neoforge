@@ -49,7 +49,7 @@ GitHub only accepts a commit on `main` if the Nightly checks passed on it.
 
 ## Make a release candidate
 
-First set the version you want to release in `resources/fabric.mod.json`, such as `0.1.3`, and bring that to `main` with a pull request. Then run the workflow:
+First set the version you want to release as `mod_version` in `gradle.properties`, such as `0.1.3`, and bring that to `main` with a pull request. Then run the workflow:
 
 ```sh
 gh workflow run rc.yml

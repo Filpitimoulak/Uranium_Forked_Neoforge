@@ -240,14 +240,6 @@ public final class Modules {
          "Every corner of every face gets the same light.",
          "sodium"
       );
-      addFor(
-         "fabric-renderer-indigo",
-         "chunks.fabric_blocks",
-         "Blocks with Fabric API",
-         "Fabric API draws all blocks in its own way, which takes longer. Ordinary blocks now skip the parts they don't need.",
-         "Every face is the same as from Fabric API. Blocks of mods that use its special abilities still go through it.",
-         "sodium"
-      );
       add(
          "chunks.biome_colors",
          "Biome colours",

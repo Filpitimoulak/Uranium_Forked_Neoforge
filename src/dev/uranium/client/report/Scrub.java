@@ -24,7 +24,7 @@ public final class Scrub {
    private static final String SERVER = "<server>";
    private static final int ANY = Pattern.CASE_INSENSITIVE;
    /** Names of the computer's user that are everyday words in a log. In folders they are found anyway. */
-   private static final Set<String> EVERYDAY = Set.of("user", "users", "root", "admin", "administrator", "minecraft", "java", "home", "player", "game", "client", "server", "render", "main", "uranium", "fabric", "world", "localhost", "linux", "ubuntu", "debian", "fedora", "archlinux");
+   private static final Set<String> EVERYDAY = Set.of("user", "users", "root", "admin", "administrator", "minecraft", "java", "home", "player", "game", "client", "server", "render", "main", "uranium", "neoforge", "world", "localhost", "linux", "ubuntu", "debian", "fedora", "archlinux");
    private static final Pattern NEW_LINE_OF_LOG = Pattern.compile("^\\[[^\\]]*\\d{1,2}:\\d{2}:\\d{2}.*");
    /** Chat, in the player's own log and in that of the server inside the game. */
    private static final Pattern CHAT = Pattern.compile("^(\\[.*?\\]: )(?:\\[System\\] )?(?:\\[CHAT\\]|\\[Not Secure\\]|<[^>]{1,64}> ).*");

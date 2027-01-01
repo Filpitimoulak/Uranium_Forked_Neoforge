@@ -16,7 +16,7 @@ on:
         description: The commit that was built
         value: ${{ jobs.build.outputs.commit }}
       version:
-        description: The version in resources/fabric.mod.json
+        description: The mod_version in gradle.properties
         value: ${{ jobs.build.outputs.version }}
 permissions:
   contents: read
@@ -62,7 +62,7 @@ jobs:
         id: source
         run: |
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-          echo "version=$(jq -r '.version | gsub("[^0-9A-Za-z.+-]"; "")' resources/fabric.mod.json)" >> "$GITHUB_OUTPUT"
+          echo "version=$(sed -n 's/^mod_version=//p' gradle.properties | tr -cd '0-9A-Za-z.+-')" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -72,7 +72,9 @@ jobs:
           gradle-version: 9.9.4
           cache-disabled: true
       - name: Build the jar
-        run: python3 build.py --out build/uranium.jar
+        run: |
+          gradle build
+          cp build/libs/uranium-*.jar build/uranium.jar
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: inputs.keep-jar
         with:

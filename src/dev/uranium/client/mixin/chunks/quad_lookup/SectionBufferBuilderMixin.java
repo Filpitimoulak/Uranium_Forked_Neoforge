@@ -13,8 +13,7 @@ abstract class SectionBufferBuilderMixin {
 	@Unique
 	private final QuadIndex uranium$seen = new QuadIndex();
 
-	/** Fabric API adds a second method of this name, so this one needs its full signature. */
-	@WrapMethod(method = "getOrRegisterBakedQuad(Lnet/minecraft/client/resources/model/geometry/BakedQuad;)I")
+	@WrapMethod(method = "getOrRegisterBakedQuad")
 	private int uranium$checkSameObjectFirst(BakedQuad quad, Operation<Integer> original) {
 		int index = this.uranium$seen.get(quad);
 		if (index < 0) {

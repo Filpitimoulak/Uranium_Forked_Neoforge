@@ -1,6 +1,6 @@
 # Uranium: guide for AI agents
 
-Uranium is a performance mod for Minecraft 26.4.1 on Fabric (Java 25, Vulkan and OpenGL), with distant land and menus of its own. This page is for every AI agent that works on it, ours and yours. People read [CONTRIBUTING.md](CONTRIBUTING.md).
+Uranium is a performance mod for Minecraft 26.4.1 on NeoForge (Java 25, Vulkan and OpenGL), with distant land and menus of its own. This page is for every AI agent that works on it, ours and yours. People read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Rules that always count
 
@@ -37,7 +37,7 @@ Uranium is a performance mod for Minecraft 26.4.1 on Fabric (Java 25, Vulkan and
 
 It goes into `nightly`, never into `main`.
 
-- [ ] The jar builds (`python3 build.py`) and you started the game with it.
+- [ ] The jar builds (`gradlew build`) and you started the game with it.
 - [ ] You can show the problem without the change and that it is gone with it. This repository has no tests yet, so write down the steps.
 - [ ] You looked at every place that calls what you changed.
 - [ ] Settings and worlds from the last version still load.
@@ -52,7 +52,7 @@ Then stay with it. Fix what fails, answer the review and don't push over commits
 Leave these alone if you don't work for a maintainer. A pull request that touches them waits for a review from the team:
 
 - `.github/`, `tools/github/`, `AGENTS.md`, `CLAUDE.md`
-- `build.py`, `libraries/`, `stubs/`, `resources/fabric.mod.json`, `resources/META-INF/`
+- `build.gradle`, `settings.gradle`, `gradle.properties`, `resources/META-INF/`
 - `src/dev/uranium/client/menu/data/Mojang.java` and `src/dev/uranium/client/menu/page/skin/`, because they use the player's login
 - everything that opens a connection, starts a program, loads code or deletes files
 
@@ -66,7 +66,6 @@ Never upload a skin or a cape to a real account in a test.
 | `src/dev/uranium/client/` | Only for the client: `menu/`, `distant/`, `view/`, `mixin/` |
 | `resources/uranium.mixins.json`, `resources/uranium.client.mixins.json` | The mixins of both sides, and those of the client |
 | `resources/assets/uranium/` | Language files, the shader files for distant land and the menus, sounds and pictures |
-| `stubs/` | A few interfaces of other mods, only for compiling |
 | `BUILDING.md` | How to build the jar |
 | `docs/release-flow.md` | How a change gets from a pull request into a release |
 

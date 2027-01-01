@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.uranium.generation.trees.FarPlants;
+import java.util.function.BiPredicate;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.LevelReader;
@@ -21,13 +22,13 @@ import org.spongepowered.asm.mixin.injection.At;
 
 /**
  * Who looks for blocks in a box or in a list of places goes straight into the sections and never asks the world. Sculk counts sensors like that while it grows. Every
- * such search comes through here, whoever began it.
+ * such search comes through here, whoever began it: NeoForge's searches that also take a test by place, which the plain ones only hand over to.
  */
 @Mixin(BlockScanUtils.class)
 abstract class BlockScanUtilsMixin {
    /** The game leaves out a section without such a block. What waits for it, or what stood there before the plants, isn't in it. */
    @ModifyExpressionValue(
-      method = "sectionBasedScan",
+      method = "sectionBasedScan(Lnet/minecraft/world/level/LevelReader;IIIIIILjava/util/function/Predicate;Ljava/util/function/BiPredicate;Lnet/minecraft/world/level/blockscan/BlockStateConsumer;)Z",
       at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/chunk/LevelChunkSection;maybeHas(Ljava/util/function/Predicate;)Z")
    )
    private static boolean uranium$lookAnyway(
@@ -37,10 +38,10 @@ abstract class BlockScanUtilsMixin {
    }
 
    @WrapOperation(
-      method = "sectionBasedScan",
+      method = "sectionBasedScan(Lnet/minecraft/world/level/LevelReader;IIIIIILjava/util/function/Predicate;Ljava/util/function/BiPredicate;Lnet/minecraft/world/level/blockscan/BlockStateConsumer;)Z",
       at = @At(
          value = "INVOKE",
-         target = "Lnet/minecraft/world/level/blockscan/BlockScanUtils;findBlocksInSection(Lnet/minecraft/world/level/chunk/LevelChunkSection;Lnet/minecraft/core/BlockPos;IIIIIILjava/util/function/Predicate;Lnet/minecraft/world/level/blockscan/BlockStateConsumer;)Z"
+         target = "Lnet/minecraft/world/level/blockscan/BlockScanUtils;findBlocksInSection(Lnet/minecraft/world/level/chunk/LevelChunkSection;Lnet/minecraft/core/BlockPos;IIIIIILjava/util/function/Predicate;Ljava/util/function/BiPredicate;Lnet/minecraft/world/level/blockscan/BlockStateConsumer;)Z"
       )
    )
    private static boolean uranium$findFar(
@@ -53,12 +54,13 @@ abstract class BlockScanUtilsMixin {
       int toY,
       int toZ,
       Predicate<BlockState> predicate,
+      BiPredicate<BlockState, BlockPos> positionPredicate,
       BlockStateConsumer consumer,
       Operation<Boolean> original,
       @Local(argsOnly = true) LevelReader level
    ) {
       if (!uranium$reachesFar(level, origin.getX(), origin.getZ())) {
-         return original.call(section, origin, fromX, fromY, fromZ, toX, toY, toZ, predicate, consumer);
+         return original.call(section, origin, fromX, fromY, fromZ, toX, toY, toZ, predicate, positionPredicate, consumer);
       }
 
       FarPlants region = (FarPlants)level;
@@ -72,7 +74,7 @@ abstract class BlockScanUtilsMixin {
                pos.setWithOffset(origin, x, y, z);
                BlockState state = isBeyond ? Blocks.AIR.defaultBlockState()
                   : region.uranium$isFar(pos.getX(), pos.getZ()) ? region.uranium$far(pos) : section.getBlockState(x, y, z);
-               if (predicate.test(state) && consumer.apply(pos, state).shouldAbort()) {
+               if (predicate.test(state) && positionPredicate.test(state, pos) && consumer.apply(pos, state).shouldAbort()) {
                   return true;
                }
             }
@@ -83,7 +85,7 @@ abstract class BlockScanUtilsMixin {
    }
 
    @WrapOperation(
-      method = "findBlocksWithCache",
+      method = "findBlocksWithCache(Lnet/minecraft/world/level/LevelReader;Ljava/lang/Iterable;Ljava/util/function/Predicate;Ljava/util/function/BiPredicate;Lnet/minecraft/world/level/blockscan/BlockStateConsumer;)Z",
       at = @At(
          value = "INVOKE",
          target = "Lnet/minecraft/world/level/blockscan/FilteredSectionCache;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;"
@@ -94,16 +96,17 @@ abstract class BlockScanUtilsMixin {
       BlockPos pos,
       Operation<BlockState> original,
       @Local(argsOnly = true) LevelReader level,
-      @Local(argsOnly = true) Predicate<BlockState> predicate
+      @Local(argsOnly = true) Predicate<BlockState> predicate,
+      @Local(argsOnly = true) BiPredicate<BlockState, BlockPos> positionPredicate
    ) {
       if (level instanceof FarPlants region && region.uranium$isFar(pos.getX(), pos.getZ()) && !level.isOutsideBuildHeight(pos.getY())) {
          BlockState state = region.uranium$far(pos);
-         return predicate.test(state) ? state : null;
+         return predicate.test(state) && positionPredicate.test(state, pos) ? state : null;
       }
 
       if (level instanceof FarPlants region && region.uranium$isBeyond(pos.getX(), pos.getZ())) {
          BlockState air = Blocks.AIR.defaultBlockState();
-         return predicate.test(air) ? air : null;
+         return predicate.test(air) && positionPredicate.test(air, pos) ? air : null;
       }
 
       return original.call(sections, pos);

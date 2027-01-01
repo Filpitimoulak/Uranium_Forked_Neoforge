@@ -1,9 +1,8 @@
 package dev.uranium.client.mixin.menus.settings_button;
 
-import dev.uranium.loader.Loader;
-
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.uranium.client.menu.page.options.PlainVideoScreen;
+import dev.uranium.compat.Mods;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.layouts.GridLayout;
@@ -37,7 +36,7 @@ abstract class OptionsScreenMixin extends Screen {
       require = 0
    )
    private void uranium$addButton(CallbackInfo info, @Local GridLayout.RowHelper rows) {
-      if (Loader.isLoaded("sodium") || Loader.isLoaded("vulkanmod")) {
+      if (Mods.isLoaded("sodium") || Mods.isLoaded("vulkanmod")) {
          rows.addChild(
             Button.builder(Component.translatable("uranium.settings.button"), button -> this.minecraft.gui.setScreen(new PlainVideoScreen(this, this.options)))
                .build()

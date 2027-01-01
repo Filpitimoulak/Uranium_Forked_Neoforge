@@ -43,7 +43,7 @@ No issue for your idea yet? Open one first. Otherwise you may spend a weekend on
 
 ### Set it up
 
-You need Java 25, Python 3, Gradle 9.9.4 and git. `python3 build.py` builds the jar, and [BUILDING.md](BUILDING.md) has the rest.
+You need Java 25 and git. `gradlew build` builds the jar, and [BUILDING.md](BUILDING.md) has the rest.
 
 Where things are is written in [AGENTS.md](AGENTS.md#where-things-are).
 

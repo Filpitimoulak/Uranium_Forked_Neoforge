@@ -5,17 +5,9 @@ import org.jspecify.annotations.Nullable;
 
 record Checked(String module, String mod, String mixin, @Nullable String needs, String why) {
    private static final String AXIOM = "com.moulberry.axiom.render.ChunkRenderOverrider.isOverridingSection(III)Z";
-   private static final String FUSION = "Its own models, and faces with its special colour number, are left to Fabric API's renderer and so to Fusion.";
    private static final String MOBS = "Both write the same vertices faster. Uranium comes first, and Sodium gets whatever Uranium leaves over.";
    private static final String COUNTS = "Sections are counted again when the ground is done, and it listens to that too.";
    static final List<Checked> ALL = List.of(
-      new Checked(
-         "entities.kept_states",
-         "fabric-rendering-v1",
-         "LivingEntityRendererMixin",
-         null,
-         "It only decides whether an item on the head is drawn as armor. States are only kept for animals with nothing on the head."
-      ),
       new Checked(
          "terrain.draw_lists",
          "axiom",
@@ -31,13 +23,6 @@ record Checked(String module, String mod, String mixin, @Nullable String needs, 
          "Uranium asks Axiom which sections it draws itself."
       ),
       new Checked(
-         "chunks.biome_colors",
-         "fabric-rendering-v1",
-         "ClientLevelMixin",
-         null,
-         "Colours that the game doesn't know are left to the game, and so to Fabric API."
-      ),
-      new Checked(
          "entities.model_vertices",
          "sodium",
          "ModelPartMixin",
@@ -78,27 +63,6 @@ record Checked(String module, String mod, String mixin, @Nullable String needs, 
          "CubeMixin",
          null,
          "Both write the same vertices faster. Uranium comes first, and Sodium gets whatever Uranium leaves over."
-      ),
-      new Checked(
-         "chunks.fabric_blocks",
-         "fusion",
-         "AltModelBlockRendererImplMixin",
-         null,
-         "Its own models, and faces with its special colour number, are left to Fabric API's renderer and so to Fusion."
-      ),
-      new Checked(
-         "chunks.fabric_blocks",
-         "fusion",
-         "TerrainAltModelBlockRendererImplMixin",
-         null,
-         "Its own models, and faces with its special colour number, are left to Fabric API's renderer and so to Fusion."
-      ),
-      new Checked(
-         "chunks.quad_lookup",
-         "fabric-renderer-indigo",
-         "SectionBufferBuilderMixin",
-         null,
-         "It numbers the faces by itself, and there too the same face keeps its number until the mesh is done. Uranium only remembers the numbers it gives."
       ),
       new Checked(
          "generation.templates",
@@ -124,13 +88,6 @@ record Checked(String module, String mod, String mixin, @Nullable String needs, 
          "ServerChunkCacheMixin",
          null,
          "It steps in when other threads ask for chunks. Those always go through the game's method."
-      ),
-      new Checked(
-         "generation.block_columns",
-         "fabric-block-api-v1",
-         "LevelChunkSectionMixin",
-         null,
-         "Sections are counted again when the ground is done, and it listens to that too."
       ),
       new Checked(
          "generation.block_columns",

@@ -1,7 +1,5 @@
 package dev.uranium.client.report;
 
-import dev.uranium.loader.Loader;
-
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.device.DeviceInfo;
@@ -9,11 +7,12 @@ import dev.uranium.Uranium;
 import dev.uranium.client.developer.Conditions;
 import dev.uranium.client.developer.Overlay;
 import dev.uranium.client.distant.DistantLand;
-import dev.uranium.client.javacheck.JavaFacts;
 import dev.uranium.client.distant.Range;
+import dev.uranium.client.javacheck.JavaFacts;
 import dev.uranium.client.vertex.CardCorners;
 import dev.uranium.client.view.SmoothEdges;
 import dev.uranium.client.view.Zoom;
+import dev.uranium.compat.Mods;
 import dev.uranium.mixin.UraniumMixinPlugin;
 import dev.uranium.module.Module;
 import dev.uranium.module.ModuleStates;
@@ -50,6 +49,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.fml.loading.FMLPaths;
 
 /** The text of a report, for the developer. Everything in it goes through Scrub at the end. */
 final class ReportText {
@@ -64,7 +64,7 @@ final class ReportText {
    static CompletableFuture<String> of(Minecraft game) {
       Map<String, String> secrets = secrets(game);
       Path log = game.gameDirectory.toPath().resolve("logs").resolve("latest.log");
-      Path properties = Loader.configDir().resolve("uranium.properties");
+      Path properties = FMLPaths.CONFIGDIR.get().resolve("uranium.properties");
       StringBuilder text = new StringBuilder(first(game.getSingleplayerServer() != null));
       section(text, "Versions", versions());
       section(text, "Java", JavaFacts.ask().report());
@@ -191,7 +191,7 @@ final class ReportText {
    }
 
    private static String version(String mod) {
-      return Loader.mod(mod).map(Loader.Mod::version).orElse("?");
+      return Mods.find(mod).map(Mods.Mod::version).orElse("?");
    }
 
    private static String versions() {
@@ -205,7 +205,7 @@ final class ReportText {
          Uranium.LOGGER.debug("No commit in the jar", e);
       }
 
-      return "Uranium " + version(Uranium.ID) + ", commit " + commit + "\nMinecraft " + SharedConstants.getCurrentVersion().name() + ", " + Loader.NAME + " " + version(Loader.ID)
+      return "Uranium " + version(Uranium.ID) + ", commit " + commit + "\nMinecraft " + SharedConstants.getCurrentVersion().name() + ", " + "NeoForge " + version("neoforge")
          + "\nJava " + System.getProperty("java.version") + " (" + System.getProperty("java.vendor") + "), " + System.getProperty("os.name") + " "
          + System.getProperty("os.version") + " " + System.getProperty("os.arch") + "\n" + Runtime.getRuntime().availableProcessors() + " threads, "
          + (Runtime.getRuntime().maxMemory() >> 20) + " MB for Java\n";
@@ -313,7 +313,7 @@ final class ReportText {
    }
 
    private static String mods() {
-      return Loader.mods()
+      return Mods.all()
          .stream()
          .map(mod -> mod.id() + " " + mod.version() + "\n")
          .sorted()

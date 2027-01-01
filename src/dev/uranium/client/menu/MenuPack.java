@@ -1,12 +1,12 @@
 package dev.uranium.client.menu;
 
 import dev.uranium.Uranium;
+import dev.uranium.compat.Mods;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import dev.uranium.loader.Loader;
-import java.nio.file.Files;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
@@ -16,9 +16,8 @@ import net.minecraft.server.packs.PathPackResources;
 import net.minecraft.server.packs.repository.PackSource;
 
 /**
- * Our own letters, sounds, words and the shader, placed directly above the game's files. The game does not look into mods by
- * itself, only Fabric API makes it do so. Every resource pack the player picks still wins over them, and the list of packs in the
- * options stays as it was.
+ * Our own letters, sounds, words and the shader, placed directly above the game's files. Every resource pack the player picks
+ * still wins over them, and the list of packs in the options stays as it was.
  */
 public final class MenuPack {
 	private static final PackLocationInfo OWN = new PackLocationInfo(Uranium.ID, Component.literal("Uranium"), PackSource.BUILT_IN, Optional.empty());
@@ -35,7 +34,7 @@ public final class MenuPack {
 		}
 
 		// A folder of the same name may be in several places while the mod is being developed, but only one of them has the font.
-		Optional<Path> font = Loader.mod(Uranium.ID).flatMap(mod -> mod.roots().stream().map(root -> root.resolve("assets/" + Uranium.ID + "/font")).filter(Files::exists).findFirst());
+		Optional<Path> font = Mods.find(Uranium.ID).flatMap(mod -> mod.roots().stream().map(root -> root.resolve("assets/" + Uranium.ID + "/font")).filter(Files::exists).findFirst());
 		if (font.isEmpty()) {
 			Uranium.LOGGER.warn("The files of the menus are missing from the mod file");
 			return packs;

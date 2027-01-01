@@ -1,7 +1,5 @@
 package dev.uranium.world;
 
-import dev.uranium.loader.NeoforgeSpecific;
-
 import dev.uranium.compat.OwnVersion;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,6 +9,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.entity.LevelEntityGetterAdapter;
 import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.entity.PartEntity;
 import org.jspecify.annotations.Nullable;
 
 public final class SolidMobs {
@@ -45,8 +44,8 @@ public final class SolidMobs {
             return Continuation.CONTINUE;
          });
 
-         for (Entity part : level.dragonParts()) {
-            if (part != source && NeoforgeSpecific.partParent(part) != source && inTheWay.test(part) && box.intersects(part.getBoundingBox())) {
+         for (PartEntity<?> part : level.dragonParts()) {
+            if (part != source && part.getParent() != source && inTheWay.test(part) && box.intersects(part.getBoundingBox())) {
                found.add(part);
             }
          }

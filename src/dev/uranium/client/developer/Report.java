@@ -1,10 +1,9 @@
 package dev.uranium.client.developer;
 
-import dev.uranium.loader.Loader;
-
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.device.DeviceInfo;
 import dev.uranium.client.distant.DistantLand;
+import dev.uranium.compat.Mods;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
@@ -35,10 +34,10 @@ public final class Report {
       text.append(conditions(results, now));
       text.append("Other mods: ")
          .append(
-            Loader.mods()
+            Mods.all()
                .stream()
-               .map(Loader.Mod::id)
-               .filter(id -> !id.equals("uranium") && !id.equals("minecraft") && !id.equals("java") && !id.equals(Loader.ID))
+               .map(Mods.Mod::id)
+               .filter(id -> !id.equals("uranium") && !id.equals("minecraft") && !id.equals("neoforge"))
                .sorted()
                .collect(Collectors.joining(", "))
          )
@@ -86,6 +85,6 @@ public final class Report {
    }
 
    private static String version(String mod) {
-      return Loader.mod(mod).map(Loader.Mod::version).orElse("?");
+      return Mods.find(mod).map(Mods.Mod::version).orElse("?");
    }
 }

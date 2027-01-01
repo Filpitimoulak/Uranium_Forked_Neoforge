@@ -1,9 +1,6 @@
 package dev.uranium.client.entity;
 
 import dev.uranium.compat.Additions;
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.client.renderer.entity.layers.ArrowLayer;
@@ -55,9 +52,7 @@ import net.minecraft.client.renderer.entity.state.CopperGolemRenderState;
 import net.minecraft.client.renderer.entity.state.HoldingEntityRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import org.jspecify.annotations.Nullable;
 
 public final class EntityLayerChecks {
    private static final Set<Class<?>> POSE_FREE = Set.of(
@@ -103,19 +98,12 @@ public final class EntityLayerChecks {
    public static final int POSE_CHECK_STATE = 2;
    /** As above, and armor that another mod draws needs the pose too. */
    public static final int POSE_CHECK_ARMOR = 3;
-   /**
-    * Fabric API's own: the one for capes only asks whether there is one. The one for armor gives the parent model to mods that draw a piece themselves (ArmorRenderer),
-    * so whoever wears such a piece gets the pose.
-    */
-   private static final Set<String> FABRIC = Set.of(
-      "net.fabricmc.fabric.mixin.client.rendering.CapeLayerMixin", "net.fabricmc.fabric.mixin.client.rendering.HumanoidArmorLayerMixin"
-   );
    /** Another mod changed this layer or one it is made from, so nobody knows whether it reads the pose. */
    private static final ClassValue<Boolean> CHANGED = new ClassValue<>() {
       @Override
       protected Boolean computeValue(Class<?> kind) {
          for (Class<?> type = kind; type != null && type != Object.class; type = type.getSuperclass()) {
-            if (Additions.byOthers(type, FABRIC)) {
+            if (Additions.byOthers(type)) {
                return true;
             }
          }
@@ -174,22 +162,6 @@ public final class EntityLayerChecks {
       return mode == 1 || mode >= 2 && stateNeedsParentPose(state) || mode == 3 && wearsForeignArmor(state);
    }
 
-   /**
-    * Fabric API's answer to which item has an ArmorRenderer, one look into a map. It makes them anew with every reload of the resources, so nothing is kept here.
-    * Null if it can't be asked: then every piece of armor counts.
-    */
-   private static final @Nullable MethodHandle ARMOR_RENDERER = findArmorRenderers();
-
-   private static @Nullable MethodHandle findArmorRenderers() {
-      try {
-         Class<?> registry = Class.forName("net.fabricmc.fabric.impl.client.rendering.ArmorRendererRegistryImpl");
-         Class<?> renderer = Class.forName("net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer");
-         return MethodHandles.publicLookup().findStatic(registry, "get", MethodType.methodType(renderer, Item.class)).asType(MethodType.methodType(Object.class, Item.class));
-      } catch (ReflectiveOperationException | LinkageError e) {
-         return null;
-      }
-   }
-
    private static boolean wearsForeignArmor(LivingEntityRenderState state) {
       return !(state instanceof HumanoidRenderState human)
          || isForeign(human.headEquipment)
@@ -198,20 +170,9 @@ public final class EntityLayerChecks {
          || isForeign(human.feetEquipment);
    }
 
+   /** Whether another mod may draw this piece itself. Which ones those are can't be told here, so every piece counts. */
    private static boolean isForeign(ItemStack piece) {
-      if (piece.isEmpty()) {
-         return false;
-      }
-
-      if (ARMOR_RENDERER == null) {
-         return true;
-      }
-
-      try {
-         return (Object)ARMOR_RENDERER.invokeExact(piece.getItem()) != null;
-      } catch (Throwable e) {
-         return true;
-      }
+      return !piece.isEmpty();
    }
 
    public static boolean stateNeedsParentPose(LivingEntityRenderState state) {

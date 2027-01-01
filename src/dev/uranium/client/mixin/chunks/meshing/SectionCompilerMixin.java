@@ -1,7 +1,5 @@
 package dev.uranium.client.mixin.chunks.meshing;
 
-import dev.uranium.loader.Loader;
-
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -27,8 +25,9 @@ abstract class SectionCompilerMixin {
 	@Final
 	private BlockStateModelSet blockModelSet;
 
+	// The compile that takes NeoForge's additional section renderers; the one without them only hands over to it.
 	@WrapOperation(
-			method = Loader.SECTION_COMPILE,
+			method = "compile(Lnet/minecraft/core/SectionPos;Lnet/minecraft/client/renderer/chunk/RenderSectionRegion;Lcom/mojang/blaze3d/vertex/VertexSorting;Lnet/minecraft/client/renderer/SectionBufferBuilderPack;Ljava/util/List;)Lnet/minecraft/client/renderer/chunk/SectionCompiler$Results;",
 			at = @At(value = "INVOKE", target = "Lnet/minecraft/core/BlockPos;betweenClosed(Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/BlockPos;)Ljava/lang/Iterable;")
 	)
 	private Iterable<BlockPos> uranium$visitOnlyWhatShows(BlockPos min, BlockPos max, Operation<Iterable<BlockPos>> original,
@@ -36,7 +35,7 @@ abstract class SectionCompilerMixin {
 		return MeshSnapshot.begin(region, min, this.blockModelSet, visGraph, (Object) this instanceof MeshSnapshot.SkipsBuriedBlocks);
 	}
 
-	@Inject(method = Loader.SECTION_COMPILE, at = @At("RETURN"))
+	@Inject(method = "compile(Lnet/minecraft/core/SectionPos;Lnet/minecraft/client/renderer/chunk/RenderSectionRegion;Lcom/mojang/blaze3d/vertex/VertexSorting;Lnet/minecraft/client/renderer/SectionBufferBuilderPack;Ljava/util/List;)Lnet/minecraft/client/renderer/chunk/SectionCompiler$Results;", at = @At("RETURN"))
 	private void uranium$endSnapshot(CallbackInfoReturnable<SectionCompiler.Results> cir, @Local(argsOnly = true) RenderSectionRegion region) {
 		MeshSnapshot.end(region);
 	}

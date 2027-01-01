@@ -1,7 +1,5 @@
 package dev.uranium.client.menu.page.options;
 
-import dev.uranium.loader.Loader;
-
 import dev.uranium.client.distant.Detail;
 import dev.uranium.client.distant.DistantLand;
 import dev.uranium.client.distant.Haze;
@@ -12,14 +10,15 @@ import dev.uranium.client.menu.widget.Slider;
 import dev.uranium.client.sky.CloudHeight;
 import dev.uranium.client.sky.CloudRange;
 import dev.uranium.client.sky.Fog;
+import dev.uranium.compat.Mods;
 import dev.uranium.distant.LandBuildings;
 import dev.uranium.generation.trees.FixedTrees;
 import java.util.Locale;
 import java.util.function.Predicate;
 import net.minecraft.client.Options;
-import net.minecraft.network.chat.Component;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
+import net.minecraft.network.chat.Component;
 
 /** The sliders for distant land. Uranium's page and the one in Minecraft's look both use them. */
 final class DistantSettings {
@@ -56,7 +55,7 @@ final class DistantSettings {
    }
 
    static String whyNoFixedTrees() {
-      return whyNoFixedTrees(Loader::isLoaded);
+      return whyNoFixedTrees(Mods::isLoaded);
    }
 
    static String whyNoFixedTrees(Predicate<String> isLoaded) {

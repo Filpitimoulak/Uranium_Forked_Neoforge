@@ -1,7 +1,5 @@
 package dev.uranium.thread;
 
-import dev.uranium.loader.Loader;
-
 import dev.uranium.Uranium;
 import java.lang.foreign.FunctionDescriptor;
 import java.lang.foreign.Linker;
@@ -15,6 +13,7 @@ import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import net.neoforged.fml.loading.FMLEnvironment;
 
 /**
  * Java's priorities do nothing on Linux. There a thread that wakes up can wait milliseconds until a chunk worker has used up its share of the
@@ -46,7 +45,7 @@ public final class Behind {
          whyNot = "only needed on Linux";
       } else if (cores < FEWEST_CORES) {
          whyNot = "the processor has " + cores + " threads, it needs " + FEWEST_CORES;
-      } else if (!Loader.isClient()) {
+      } else if (!FMLEnvironment.getDist().isClient()) {
          whyNot = "this is a server";
       }
 

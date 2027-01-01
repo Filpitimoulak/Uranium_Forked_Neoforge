@@ -1,7 +1,5 @@
 package dev.uranium.client.timer;
 
-import dev.uranium.loader.Loader;
-
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.renderpearl.api.device.DeviceInfo;
@@ -9,6 +7,7 @@ import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.renderpearl.backend.vulkan.VulkanDevice;
 import dev.uranium.Uranium;
 import dev.uranium.client.vulkan.VulkanAccess;
+import dev.uranium.compat.Mods;
 import dev.uranium.mixin.UraniumMixinPlugin;
 import dev.uranium.module.Choices;
 import dev.uranium.module.Module;
@@ -521,11 +520,11 @@ public final class PassTimers {
       Options options = game.options;
       ModuleStates states = UraniumMixinPlugin.states();
       Choices choices = states.choices();
-      String version = Loader.mod(Uranium.ID).map(Loader.Mod::version).orElse("?");
-      String mods = Loader.mods()
+      String version = Mods.find(Uranium.ID).map(Mods.Mod::version).orElse("?");
+      String mods = Mods.all()
          .stream()
-         .map(Loader.Mod::id)
-         .filter(id -> !List.of("java", "minecraft", Loader.ID, Uranium.ID).contains(id))
+         .map(Mods.Mod::id)
+         .filter(id -> !List.of("minecraft", "neoforge", Uranium.ID).contains(id))
          .sorted()
          .collect(Collectors.joining(" "));
       return String.format(

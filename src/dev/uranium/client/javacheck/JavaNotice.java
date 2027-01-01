@@ -1,10 +1,9 @@
 package dev.uranium.client.javacheck;
 
-import dev.uranium.loader.Loader;
-
 import dev.uranium.Uranium;
 import dev.uranium.client.menu.page.MainPage;
 import dev.uranium.client.menu.page.Page;
+import dev.uranium.compat.Mods;
 import dev.uranium.mixin.UraniumMixinPlugin;
 import java.io.IOException;
 import java.util.List;
@@ -33,7 +32,7 @@ public final class JavaNotice {
       }
 
       looked = true;
-      if (Loader.isLoaded(OTHER)) {
+      if (Mods.isLoaded(OTHER)) {
          return;
       }
 

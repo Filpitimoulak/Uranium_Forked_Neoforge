@@ -5,7 +5,6 @@ import dev.uranium.client.menu.layout.Rows;
 import dev.uranium.client.menu.page.Words;
 import dev.uranium.client.menu.page.skin.SkinPage;
 import dev.uranium.client.menu.page.skin.Wardrobe;
-import dev.uranium.client.menu.widget.Link;
 import dev.uranium.client.menu.widget.Widget;
 import java.util.ArrayList;
 import java.util.List;
@@ -67,10 +66,6 @@ public final class OptionsPage extends SettingsPage {
       rows.add(this.link("uranium.options.accessibility", "options.accessibility", () -> new AccessibilityPage(this)));
       rows.add(this.link("uranium.options.language", "options.language", this::language, () -> new LanguagePage(this)));
       rows.add(this.link("uranium.options.more", "createWorld.tab.more.title", () -> new MorePage(this)));
-      Link mods = ModMenu.link(x$0 -> this.open(x$0), this);
-      if (mods != null) {
-         rows.add(mods);
-      }
    }
 
    private String activePacks() {

@@ -7,7 +7,7 @@ modId = "uranium"
 version = "${version}"
 displayName = "Uranium"
 description = "One performance mod. Vanilla behaviour, less waiting."
-logoFile = "assets/uranium/icon.png"
+iconFile = "assets/uranium/icon.png"
 
 [[mixins]]
 config = "uranium.mixins.json"
@@ -15,14 +15,14 @@ config = "uranium.mixins.json"
 [[mixins]]
 config = "uranium.client.mixins.json"
 
-[[mixins]]
-config = "uranium.neoforge.mixins.json"
-
-[[mixins]]
-config = "uranium.neoforge.client.mixins.json"
-
 [[accessTransformers]]
 file = "META-INF/accesstransformer.cfg"
+
+[[dependencies.uranium]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neo_version},)"
+side = "BOTH"
 
 [[dependencies.uranium]]
 modId = "minecraft"

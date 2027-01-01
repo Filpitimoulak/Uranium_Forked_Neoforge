@@ -2,7 +2,6 @@ package dev.uranium.client.distant;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.uranium.Uranium;
-import dev.uranium.client.mesh.FabricBlocks;
 import dev.uranium.distant.BlendedColors;
 import dev.uranium.distant.Hangings;
 import dev.uranium.distant.LandBuildings;
@@ -23,6 +22,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.color.block.BlockTintSource;
+import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.client.renderer.block.FluidModel;
@@ -32,12 +32,11 @@ import net.minecraft.client.renderer.block.dispatch.WeightedVariants;
 import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.client.model.geom.builders.UVPair;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
+import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.RandomSource;
@@ -45,10 +44,9 @@ import net.minecraft.util.random.Weighted;
 import net.minecraft.world.level.CardinalLighting;
 import net.minecraft.world.level.ColorResolver;
 import net.minecraft.world.level.EmptyBlockGetter;
-import net.minecraft.world.level.block.AbstractChestBlock;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSpecialEffects.GrassColorModifier;
+import net.minecraft.world.level.block.AbstractChestBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -57,6 +55,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.phys.AABB;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 import org.jspecify.annotations.Nullable;
@@ -331,8 +330,7 @@ final class BlockPalette {
    /** always: also for a side without any face, with the picture of its particles. Otherwise that is null. */
    private BlockPalette.@Nullable Paint paint(BlockState state, Direction side, int look, boolean always) {
       BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
-      ChangedModels.Faces changed = ChangedModels.ask(model, state, side);
-      List<List<BakedQuad>> parts = changed == null ? parts(model, side) : List.of(changed.quads());
+      List<List<BakedQuad>> parts = parts(model, side);
       List<LandPaints.Layer> layers = new ArrayList<>();
       float[] plain = new float[3];
       float[] tinted = new float[3];
@@ -368,11 +366,6 @@ final class BlockPalette {
             float covers = empty ? 1.0F : opaque;
             int layer = quad.materialInfo().tintIndex();
             BlockTintSource found = layer < 0 ? null : Minecraft.getInstance().getBlockColors().getTintSource(state, layer);
-            Integer own = changed == null || found != null ? null : changed.colors().get(quad);
-            if (own != null) {
-               found = any -> own;
-            }
-
             tint = found == null ? tint : found;
             LandPaints.Layer picture = cut == null ? layer(sprite, found != null) : layer(sprite, cut, found != null);
             // Bark goes along a lying log. Blocks with several variants have their own rule, see hasQuarterTurns.
@@ -480,7 +473,7 @@ final class BlockPalette {
    private boolean isNoPicture(BlockState state, @Nullable BlockStateModel model, TextureAtlasSprite sprite) {
       SpriteContents contents = sprite.contents();
       boolean missing = contents.name().equals(MissingTextureAtlasSprite.getLocation());
-      if (!missing && (model == null || FabricBlocks.isOrdinary(model) || !isPlaceholder(contents.originalImage, contents.width(), contents.height(), state.getMapColor(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).col))) {
+      if (!missing && (model == null || GameModels.isGameOwn(model) || !isPlaceholder(contents.originalImage, contents.width(), contents.height(), state.getMapColor(EmptyBlockGetter.INSTANCE, BlockPos.ZERO).col))) {
          return false;
       }
 
@@ -988,8 +981,7 @@ final class BlockPalette {
 
    private static List<String> pictures(BlockState state, Direction side) {
       BlockStateModel model = Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state);
-      ChangedModels.Faces changed = ChangedModels.ask(model, state, side);
-      return (changed == null ? parts(model, side).stream().flatMap(List::stream) : changed.quads().stream())
+      return parts(model, side).stream().flatMap(List::stream)
          .map(quad -> quad.materialInfo().sprite().contents().name().toString())
          .distinct()
          .toList();

@@ -1,4 +1,4 @@
-- [ ] The game starts with only Fabric Loader and this jar, and without any old Uranium settings
+- [ ] The game starts with only NeoForge and this jar, and without any old Uranium settings
 - [ ] It also starts with the settings file of the last release
 - [ ] A new world loads and can be played for 30 minutes
 - [ ] A world from the last release still opens, saves and opens again

@@ -1,6 +1,5 @@
 package dev.uranium.world;
 
-import dev.uranium.loader.NeoforgeSpecific;
 import it.unimi.dsi.fastutil.HashCommon;
 import java.util.Arrays;
 import net.minecraft.core.BlockPos;
@@ -173,7 +172,7 @@ public final class WirePower {
 
       BlockPos pos = this.pos(dx, dy, dz);
       int signal = state.getSignal(this.level, pos, direction);
-      if (signal < 15 && NeoforgeSpecific.handsPowerOn(state, this.level, pos, direction)) {
+      if (signal < 15 && state.shouldCheckWeakPower(this.level, pos, direction)) {
          for (Direction side : DIRECT) {
             int x = dx + side.getStepX();
             int y = dy + side.getStepY();

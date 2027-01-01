@@ -1,7 +1,5 @@
 package dev.uranium.client.menu.page.skin;
 
-import dev.uranium.loader.Loader;
-
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.systems.RenderSystem;
 import dev.uranium.Uranium;
@@ -18,10 +16,11 @@ import net.minecraft.core.ClientAsset.Texture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerModelType;
 import net.minecraft.world.entity.player.PlayerSkin;
+import net.neoforged.fml.loading.FMLPaths;
 import org.jspecify.annotations.Nullable;
 
 public final class Wardrobe {
-   private static final Path FOLDER = Loader.configDir().resolve("uranium");
+   private static final Path FOLDER = FMLPaths.CONFIGDIR.get().resolve("uranium");
    private static final String NAMELESS = "Imported";
    private static final Identifier URANIUM_CAPE = Identifier.fromNamespaceAndPath("uranium", "textures/cape/uranium.png");
    private static final Texture URANIUM_TEXTURE = new ResourceTexture(URANIUM_CAPE, URANIUM_CAPE);

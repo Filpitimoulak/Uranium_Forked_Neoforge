@@ -49,28 +49,12 @@ public final class MixinReader {
    }
 
    public static void read(List<Path> roots, boolean isClient, Predicate<String> targets, Consumer<MixinReader.Mixin> output) throws IOException {
-      Path description = find(roots, "fabric.mod.json");
-      if (description != null) {
-         JsonElement configs = json(description).get("mixins");
-         if (configs != null && configs.isJsonArray()) {
-            for (JsonElement entry : configs.getAsJsonArray()) {
-               String config = entry.isJsonObject() ? entry.getAsJsonObject().get("config").getAsString() : entry.getAsString();
-               String environment = entry.isJsonObject() && entry.getAsJsonObject().has("environment")
-                  ? entry.getAsJsonObject().get("environment").getAsString()
-                  : "*";
-               if (environment.equals("*") || environment.equals(isClient ? "client" : "server")) {
-                  readConfig(roots, find(roots, config), isClient, targets, output);
-               }
-            }
-         }
-      } else {
-         // NeoForge: the lists stand in META-INF/neoforge.mods.toml, as [[mixins]] with config = "...". Each list's own "client" part says what is only for the client.
-         Path toml = find(roots, "META-INF/neoforge.mods.toml");
-         if (toml != null) {
-            Matcher entry = MIXIN_CONFIG.matcher(Files.readString(toml, StandardCharsets.UTF_8));
-            while (entry.find()) {
-               readConfig(roots, find(roots, entry.group(1)), isClient, targets, output);
-            }
+      // The lists stand in META-INF/neoforge.mods.toml, as [[mixins]] with config = "...". Each list's own "client" part says what is only for the client.
+      Path toml = find(roots, "META-INF/neoforge.mods.toml");
+      if (toml != null) {
+         Matcher entry = MIXIN_CONFIG.matcher(Files.readString(toml, StandardCharsets.UTF_8));
+         while (entry.find()) {
+            readConfig(roots, find(roots, entry.group(1)), isClient, targets, output);
          }
       }
    }

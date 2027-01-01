@@ -1,10 +1,9 @@
 package dev.uranium.client.menu.page.options;
 
-import dev.uranium.loader.Loader;
-
 import dev.uranium.Uranium;
 import dev.uranium.client.menu.page.MenuStyle;
 import dev.uranium.client.menu.page.Words;
+import dev.uranium.compat.Mods;
 import dev.uranium.mixin.UraniumMixinPlugin;
 import dev.uranium.module.MenuChoice;
 import dev.uranium.module.Module;
@@ -97,6 +96,6 @@ final class Optimizations {
    }
 
    static String nameOf(@Nullable String mod) {
-      return mod == null ? "?" : Loader.mod(mod).map(Loader.Mod::name).orElse(mod);
+      return mod == null ? "?" : Mods.find(mod).map(Mods.Mod::name).orElse(mod);
    }
 }

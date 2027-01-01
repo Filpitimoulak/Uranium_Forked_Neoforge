@@ -1,9 +1,8 @@
 package dev.uranium.generation.trees;
 
-import dev.uranium.loader.Loader;
-
 import com.google.common.collect.ImmutableList;
 import dev.uranium.Uranium;
+import dev.uranium.compat.Mods;
 import it.unimi.dsi.fastutil.longs.LongAVLTreeSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.io.IOException;
@@ -87,7 +86,7 @@ public final class FixedTrees {
 
    /** Before the first level of a world is there. */
    public static void open(Path world, boolean isNew) {
-      open(world, isNew, Loader::isLoaded);
+      open(world, isNew, Mods::isLoaded);
    }
 
    /**

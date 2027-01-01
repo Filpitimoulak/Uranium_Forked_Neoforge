@@ -26,7 +26,7 @@ abstract class SectionBufferBuilderMixin {
 	private int vertices;
 
 	/**
-	 * By now the model faces are in the buffer too, also the ones that Fabric API's renderer keeps for itself until the end.
+	 * By now all model faces are in the buffer.
 	 * See-through faces keep their order: they are sorted by distance.
 	 */
 	@WrapMethod(method = "storeMesh")

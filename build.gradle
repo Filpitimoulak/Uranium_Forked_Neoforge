@@ -1,33 +1,24 @@
-// The NeoForge build of Uranium. Same source as the Fabric build (build.py); src/neoforge holds the few classes that
-// talk to the loader. Build with: gradlew build  ->  build/libs/uranium-neoforge-26.4.1-<version>.jar
+// Uranium for NeoForge. Build with: gradlew build  ->  build/libs/uranium-<minecraft version>-<version>.jar
 plugins {
 	id 'java-library'
 	id 'net.neoforged.moddev' version "${mdg_version}"
 }
 
-def modJson = new groovy.json.JsonSlurper().parse(file('resources/fabric.mod.json'))
-version = modJson.version
+version = project.mod_version
 group = 'dev.uranium'
-base { archivesName = "uranium-neoforge-${minecraft_version}" }
+base { archivesName = "uranium-${minecraft_version}" }
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 sourceSets {
-	// A few interfaces of Fabric API and Mod Menu, only for compiling, as in build.py. Never in the jar.
-	stubs { java { srcDirs = ['stubs'] } }
 	main {
-		java { srcDirs = ['src', 'src-neoforge'] }
-		resources {
-			srcDirs = ['resources', 'resources-neoforge']
-			exclude 'fabric.mod.json', 'uranium.accesswidener'
-		}
-		compileClasspath += stubs.output
+		java { srcDirs = ['src'] }
+		resources { srcDirs = ['resources'] }
 	}
 }
 
 neoForge {
 	version = project.neo_version
-	accessTransformers = files('resources-neoforge/META-INF/accesstransformer.cfg')
-	addModdingDependenciesTo(sourceSets.stubs)
+	accessTransformers = files('resources/META-INF/accesstransformer.cfg')
 	runs {
 		client { client() }
 		server { server() }
@@ -35,9 +26,29 @@ neoForge {
 	mods { uranium { sourceSet(sourceSets.main) } }
 }
 
+// uranium/commit.txt names the commit the jar was built from, for Uranium's reports.
+def git(String... args) {
+	try {
+		def out = providers.exec { commandLine(['git'] + args.toList()); ignoreExitValue = true }.standardOutput.asText.get().trim()
+		return out ?: null
+	} catch (Exception ignored) {
+		return null
+	}
+}
+def commit = (git('rev-parse', '--short=10', 'HEAD') ?: 'not known') + (git('status', '--porcelain', '--', '.') ? ' and changes' : '')
+
+def commitFile = tasks.register('commitFile') {
+	def out = layout.buildDirectory.dir('generated/commit')
+	inputs.property 'commit', commit
+	outputs.dir out
+	doLast { out.get().file('uranium/commit.txt').asFile.with { parentFile.mkdirs(); text = commit + '\n' } }
+}
+
 processResources {
 	inputs.property 'version', project.version
-	filesMatching('META-INF/neoforge.mods.toml') { expand 'version': project.version }
+	inputs.property 'neo_version', project.neo_version
+	filesMatching('META-INF/neoforge.mods.toml') { expand 'version': project.version, 'neo_version': project.neo_version }
+	from(commitFile)
 }
 
 tasks.withType(JavaCompile).configureEach { options.release = 25; options.encoding = 'UTF-8' }
