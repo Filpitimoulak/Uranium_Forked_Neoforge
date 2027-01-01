@@ -18,6 +18,7 @@ import dev.uranium.client.sky.Fog;
 import dev.uranium.client.sky.SkyBehindLand;
 import dev.uranium.client.view.Zoom;
 import dev.uranium.client.vulkan.VulkanAccess;
+import dev.uranium.client.world.WorldFolder;
 import dev.uranium.distant.Horizon;
 import dev.uranium.distant.BlendedColors;
 import dev.uranium.distant.CalmColors;
@@ -85,7 +86,6 @@ import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.storage.RegionStorageInfo;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.material.FogType;
-import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -438,7 +438,7 @@ public final class DistantLand {
          ServerData address = minecraft.getCurrentServer();
          return LandFolders.serverDimension(gameDir, address == null ? "unknown" : address.ip, dimId);
       } else {
-         String name = real.getServer().getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().getFileName().toString();
+         String name = WorldFolder.of(real.getServer()).toAbsolutePath().normalize().getFileName().toString();
          return LandFolders.worldDimension(gameDir, name, BiomeManager.obfuscateSeed(real.getSeed()), dimId);
       }
    }

@@ -1,6 +1,7 @@
 package dev.uranium.client.developer;
 
 import dev.uranium.Uranium;
+import dev.uranium.client.world.WorldFolder;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,7 +22,6 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
-import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -42,7 +42,7 @@ public final class TestWorld {
 
    /** The mark alone proves nothing: an older version could leave it in a world of the player. */
    static boolean isOwn(IntegratedServer server) {
-      Path folder = server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize();
+      Path folder = WorldFolder.of(server).toAbsolutePath().normalize();
       return folder.getFileName().toString().matches("Uranium Test World( \\d+)?")
          && Files.exists(folder.resolve("uranium-test-world.txt"))
          && server.getWorldGenSettings().options().seed() == 92235L;

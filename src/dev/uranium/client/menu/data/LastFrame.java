@@ -3,6 +3,7 @@ package dev.uranium.client.menu.data;
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.uranium.Uranium;
 import dev.uranium.client.menu.draw.FrameShrinker;
+import dev.uranium.client.world.WorldFolder;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,7 +13,6 @@ import java.util.concurrent.TimeUnit;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.util.Util;
-import net.minecraft.world.level.storage.LevelResource;
 
 public final class LastFrame {
    private static final String FILE = "uranium-last-frame.png";
@@ -68,7 +68,7 @@ public final class LastFrame {
          Minecraft game = Minecraft.getInstance();
          IntegratedServer server = game.getSingleplayerServer();
          if (server != null) {
-            Path file = server.getWorldPath(LevelResource.ROOT).resolve("uranium-last-frame.png").normalize();
+            Path file = WorldFolder.of(server).resolve("uranium-last-frame.png").normalize();
             CompletableFuture<Void> done = new CompletableFuture<>();
 
             try {
