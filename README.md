@@ -12,11 +12,13 @@ There is more than FPS in it though. Distant Land shows terrain way past your re
 
 ## Install
 
-Get Fabric Loader 0.20 or newer for 26.4.1 (with Java 25) and put the jar in your mods folder, but remove the old Uranium jar if you had one before.
+You can get the jar on [our Discord](https://discord.gg/jj3KMftYkF). Get Fabric Loader 0.20 or newer for 26.4.1 (with Java 25) and put the jar in your mods folder, but remove the old Uranium jar if you had one before.
 
-Fabric API isnt needed for Uranium itself. Sodium and Lithium can stay because Uranium just turns off its own parts that would do the same thing twice.
+Fabric API isnt needed for Uranium itself. Sodium and Lithium can stay because Uranium just turns off its own parts that would do the same thing twice. But Distant Land doesnt work next to Sodium, and Iris isnt supported.
 
 ## Found a bug?
+
+Press H in the game when you see it. It saves a picture and a text into the folder `uranium-reports`, so put both into your issue. Nothing is sent by itself, but look into it first because it shows where you are and the seed of your own world.
 
 Tell us in the issues with the Bug form, and a `latest.log` plus a screenshot helps us a lot. In [CONTRIBUTING.md](CONTRIBUTING.md) we wrote how you can find which part is causing it.
 
