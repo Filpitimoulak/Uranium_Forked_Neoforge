@@ -10,10 +10,10 @@ import net.neoforged.neoforge.entity.PartEntity;
 /**
  * Where NeoForge has changed the game, here as NeoForge does it. src-fabric holds the same class with what the game itself does.
  * Not in Loader, because that is needed before mixins work, and then no class of the game may be loaded yet. What only the client has is in
- * ClientGameDifferences.
+ * ClientNeoforgeSpecific.
  */
-public final class GameDifferences {
-   private GameDifferences() {
+public final class NeoforgeSpecific {
+   private NeoforgeSpecific() {
    }
 
    /** The mob a part of a mob with many parts belongs to, one of those from Level.dragonParts(). */

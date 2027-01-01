@@ -10,10 +10,10 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * Where NeoForge has changed the game, here as the game itself does it. src-neoforge holds the same class for NeoForge.
  * Not in Loader, because that is needed before mixins work, and then no class of the game may be loaded yet. What only the client has is in
- * ClientGameDifferences.
+ * ClientNeoforgeSpecific.
  */
-public final class GameDifferences {
-   private GameDifferences() {
+public final class NeoforgeSpecific {
+   private NeoforgeSpecific() {
    }
 
    /** The mob a part of a mob with many parts belongs to, one of those from Level.dragonParts(). */

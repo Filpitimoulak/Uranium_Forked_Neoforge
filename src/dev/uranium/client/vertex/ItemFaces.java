@@ -2,7 +2,7 @@ package dev.uranium.client.vertex;
 
 import com.google.common.collect.MapMaker;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
-import dev.uranium.client.loader.ClientGameDifferences;
+import dev.uranium.client.loader.ClientNeoforgeSpecific;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -50,7 +50,7 @@ public final class ItemFaces {
       if ((quads.getClass() == FIXED || quads.getClass() == SMALL_FIXED) && !quads.isEmpty()) {
          ItemFaces faces = KNOWN.get(quads);
          if (faces == null) {
-            faces = quads.stream().allMatch(ClientGameDifferences::isPlain) ? new ItemFaces(quads) : NOT_PLAIN;
+            faces = quads.stream().allMatch(ClientNeoforgeSpecific::isPlain) ? new ItemFaces(quads) : NOT_PLAIN;
             KNOWN.put(quads, faces);
          }
 
