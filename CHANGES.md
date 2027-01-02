@@ -21,6 +21,7 @@ Changed by the owner of this repository with an AI agent, on 2 January 2027.
 6. In a replay, Uranium's own Soft Changes are always on and take 0.7 instead of 0.35 seconds, so distant land fades from one state to the next.
 7. In a replay, pieces of land that were made again after a change wait for each other, at most 1.5 seconds, so all levels of detail change together. Coming closer, the coarser land stays for up to 2 seconds until the finer one has the change, too.
 8. In a replay, the land around the recorded player is kept ready at all levels of detail, as far as chunks were recorded, also at levels nobody sees at the moment. Only as long as distant land takes less than 60 % of its memory on the graphics card. A change is read after 0.1 seconds, and then at most once a second for each chunk.
+9. The stored land of a world is as it was at the end of a recording, or later. So in a replay, distant land is only shown once the chunks of the replay were read, after 15 seconds at the latest. Only the server's chunks are read there, no longer those of the client. Land outside of what the replay has loaded at a moment still looks as it was seen last.
 
 ## What it can't do
 
@@ -38,6 +39,6 @@ of them three minutes in the same replay.
 
 Not tested: servers, the Nether and the End, and exporting a video.
 
-Numbers 5 to 8 are newer than these sessions. Number 5 was only tested without a game: a tower of stone bricks put into a chunk and taken out again
+Numbers 5 to 9 are newer than these sessions. Number 5 was only tested without a game: a tower of stone bricks put into a chunk and taken out again
 changed distant land up to level 4 both times, a chunk without blocks changed nothing, and the files stayed the same.
-Numbers 6 to 8 were not covered by it.
+Numbers 6 to 9 were not covered by it.

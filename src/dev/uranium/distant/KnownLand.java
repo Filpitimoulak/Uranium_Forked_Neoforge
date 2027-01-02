@@ -225,6 +225,11 @@ public final class KnownLand implements AutoCloseable {
       return this.version.get();
    }
 
+   /** Whether all that was read so far is in. */
+   public boolean isIdle() {
+      return this.seen.isEmpty();
+   }
+
    public long changedAt(long key) {
       return Math.max(this.decided, this.changed.getOrDefault(key, 0L));
    }

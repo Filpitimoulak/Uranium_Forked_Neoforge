@@ -3,7 +3,7 @@ package dev.uranium.client.distant;
 import dev.uranium.Uranium;
 import dev.uranium.distant.KnownLand;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
-import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -33,9 +33,13 @@ public final class ReplayLand {
    /** What changes together is read together. */
    private static final long MILLIS_TO_SETTLE = 100L;
    /** Of the 50 ms of each tick. In a test without the game, reading one chunk took 0.03 to 0.15 ms. */
-   private static final long NANOS_PER_STEP = 2_000_000L;
+   private static final long NANOS_PER_STEP = 4_000_000L;
    /** While there are chunks that were never read, as after the start and after a jump. */
    private static final long NANOS_FOR_FRESH = 8_000_000L;
+   /** Before distant land is shown, and after a jump in time. */
+   private static final long NANOS_AT_FIRST = 25_000_000L;
+   private static final long MILLIS_BETWEEN_FIRST_LOOKS = 250L;
+   private static final long LONGEST_FIRST = 15000L;
    private static final int LOOKS_BETWEEN_REPORTS = 10;
    /** After a jump in time every chunk may have changed at once. */
    private static final int MANY = 32;
@@ -46,6 +50,7 @@ public final class ReplayLand {
    private final Map<Long, Long> changed = new ConcurrentHashMap<>();
    private final AtomicBoolean waiting = new AtomicBoolean();
    private volatile boolean closed;
+   private volatile boolean caughtUp;
    /** Where all levels of the land are kept ready, in chunks. */
    record Around(int x, int z, int radius) {
    }
@@ -58,10 +63,14 @@ public final class ReplayLand {
    /** The entity whose eyes this game looks through, and where the camera is. */
    private volatile int viewer;
    private volatile long camera;
-   private volatile int seen;
    private long lastStep;
    // From here on only for the server's thread.
-   private final LongOpenHashSet read = new LongOpenHashSet();
+   private final Long2ObjectOpenHashMap<LevelChunk> read = new Long2ObjectOpenHashMap<>();
+   private final Long2ObjectOpenHashMap<LevelChunk> loaded = new Long2ObjectOpenHashMap<>();
+   private long openedAt;
+   private long firstVersion;
+   private int loadedBefore;
+   private boolean isAllRead;
    private final LongArrayList all = new LongArrayList();
    private final LongArrayList fresh = new LongArrayList();
    private long lastLook;
@@ -88,6 +97,13 @@ public final class ReplayLand {
    }
 
    /** Once in each frame. */
+   /**
+    * The stored land is from the end of the recording, or even later. Distant land isn't shown before the chunks of the replay were read, or it would begin with what was only built later.
+    */
+   boolean isCaughtUp() {
+      return this.caughtUp;
+   }
+
    @Nullable Around around() {
       return this.around;
    }
@@ -97,8 +113,7 @@ public final class ReplayLand {
       this.unready = unready;
    }
 
-   void update(int viewer, int chunkX, int chunkZ, int viewDistance) {
-      this.seen = viewDistance;
+   void update(int viewer, int chunkX, int chunkZ) {
       this.viewer = viewer;
       this.camera = ChunkPos.pack(chunkX, chunkZ);
       long now = Util.getMillis();
@@ -126,12 +141,12 @@ public final class ReplayLand {
    private void work() {
       long start = System.nanoTime();
       long now = Util.getMillis();
-      if (now - this.lastLook >= MILLIS_BETWEEN_LOOKS) {
+      if (now - this.lastLook >= (this.caughtUp ? MILLIS_BETWEEN_LOOKS : MILLIS_BETWEEN_FIRST_LOOKS)) {
          this.lastLook = now;
          this.look();
       }
 
-      long end = start + (this.fresh.isEmpty() && this.changed.size() < MANY ? NANOS_PER_STEP : NANOS_FOR_FRESH);
+      long end = start + (!this.caughtUp || this.fresh.size() > 500 ? NANOS_AT_FIRST : this.fresh.isEmpty() && this.changed.size() < MANY ? NANOS_PER_STEP : NANOS_FOR_FRESH);
 
       for (Map.Entry<Long, Long> entry : this.changed.entrySet()) {
          if (System.nanoTime() >= end) {
@@ -204,15 +219,51 @@ public final class ReplayLand {
       return Math.max(Math.abs(one.x() - ChunkPos.getX(other)), Math.abs(one.z() - ChunkPos.getZ(other)));
    }
 
+   /** Just before the next look, so all comes from the last one: whether every chunk was read then, and no more have come since the one before. */
+   private void catchUp() {
+      if (this.caughtUp) {
+         return;
+      }
+
+      long now = Util.getMillis();
+      if (this.openedAt == 0L) {
+         this.openedAt = now;
+         this.firstVersion = this.known.version();
+      }
+
+      int around = 0;
+
+      for (int i = 0; this.kept != null && i < this.all.size(); i++) {
+         around += distance(this.kept, this.all.getLong(i)) <= this.keptRadius ? 1 : 0;
+      }
+
+      // The recorder may walk, and then a row of chunks comes and another one goes.
+      boolean isStill = around > 0 && Math.abs(around - this.loadedBefore) <= 2 * this.keptRadius && this.fresh.isEmpty();
+      this.loadedBefore = around;
+      this.isAllRead |= isStill;
+      boolean isLate = now - this.openedAt >= LONGEST_FIRST;
+      if (this.isAllRead && this.known.isIdle() || isLate) {
+         Uranium.LOGGER.info("Distant land has caught up with this replay after {} ms{}: {} chunks were read, {} of them were different from the stored land", now - this.openedAt, isLate ? " (not all of it)" : "",
+            this.read.size(), this.known.version() - this.firstVersion);
+         this.caughtUp = true;
+      }
+   }
+
    private void look() {
       this.keepLoaded();
+      this.catchUp();
       this.all.clear();
       this.fresh.clear();
-      this.level.getChunkSource().chunkMap.forEachReadyToSendChunk(chunk -> this.all.add(chunk.getPos().pack()));
-      this.read.retainAll(new LongOpenHashSet(this.all));
+      this.loaded.clear();
+      this.level.getChunkSource().chunkMap.forEachReadyToSendChunk(chunk -> {
+         this.all.add(chunk.getPos().pack());
+         this.loaded.put(chunk.getPos().pack(), chunk);
+      });
+      this.read.keySet().retainAll(this.loaded.keySet());
 
       for (int i = 0; i < this.all.size(); i++) {
-         if (!this.read.contains(this.all.getLong(i)) && !this.isSeen(this.all.getLong(i))) {
+         // After a jump in time there can be another chunk in the same place.
+         if (this.read.get(this.all.getLong(i)) != this.loaded.get(this.all.getLong(i))) {
             this.fresh.add(this.all.getLong(i));
          }
       }
@@ -229,27 +280,16 @@ public final class ReplayLand {
       }
    }
 
-   /** Around the camera Explorer reads what is in the picture. Only one of the two reads a chunk: if they didn't agree on it, land would change to and fro. */
-   private boolean isSeen(long pos) {
-      long camera = this.camera;
-      return Math.max(Math.abs(ChunkPos.getX(pos) - ChunkPos.getX(camera)), Math.abs(ChunkPos.getZ(pos) - ChunkPos.getZ(camera))) <= this.seen;
-   }
-
    /** Overhangs are only found with light, see SurfaceReader. */
    private int light() {
       return this.kept == null ? -1 : this.level.getBrightness(LightLayer.SKY, this.level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, this.kept.getWorldPosition()).above());
    }
 
    private void read(long pos) {
-      if (this.isSeen(pos)) {
-         this.read.remove(pos);
-         return;
-      }
-
       ServerChunkCache chunks = this.level.getChunkSource();
       LevelChunk chunk = chunks.getChunkNow(ChunkPos.getX(pos), ChunkPos.getZ(pos));
       if (chunk != null) {
-         this.read.add(pos);
+         this.read.put(pos, this.loaded.getOrDefault(pos, chunk));
          this.known.remember(chunk, this.level.getSeaLevel());
       }
    }
@@ -260,6 +300,8 @@ public final class ReplayLand {
       }
 
       this.closed = true;
+      // Without the chunks of the replay, the stored land is all there is.
+      this.caughtUp = true;
       if (current == this) {
          current = null;
       }

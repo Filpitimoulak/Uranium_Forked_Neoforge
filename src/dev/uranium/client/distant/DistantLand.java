@@ -502,7 +502,7 @@ public final class DistantLand {
    }
 
    public static void leave(ClientLevel level, LevelChunk chunk) {
-      if (REMEMBER && current != null && current.level == level) {
+      if (REMEMBER && current != null && current.level == level && current.replay == null) {
          current.explorer.leave(chunk);
       }
    }
@@ -646,19 +646,24 @@ public final class DistantLand {
       int chunkZ = SectionPos.blockToSectionCoord(camera.pos.z);
       this.real.update(this.level, area, visible, new Sight(matrix(camera), 1.0), camera.pos, chunkX, chunkZ, viewDistance);
       this.real.soften(this.gpuCuller == null ? 0 : SoftChanges.border());
-      if (REMEMBER) {
+      // In a replay only ReplayLand reads. If the two didn't agree on a chunk, land would change to and fro.
+      if (REMEMBER && this.replay == null) {
          this.explorer.update(chunkX, chunkZ, viewDistance);
       }
 
       if (this.replay != null) {
-         this.replay.update(Minecraft.getInstance().player == null ? -1 : Minecraft.getInstance().player.getId(), chunkX, chunkZ, viewDistance);
+         this.replay.update(Minecraft.getInstance().player == null ? -1 : Minecraft.getInstance().player.getId(), chunkX, chunkZ);
       }
 
       BlendedLand.follow();
       this.notice();
       long now = Util.getMillis();
       int seam = viewDistance * 16;
-      this.look(camera, now);
+      boolean isEarly = this.replay != null && !this.replay.isCaughtUp();
+      if (!isEarly) {
+         this.look(camera, now);
+      }
+
       this.chosenVersion += this.changes.finish(now, false) ? 1 : 0;
       this.giveWay(now, paused, usedHeap, maxHeap, pressured);
       LandSource source = this.seed == null ? null : this.seed.source();
@@ -673,7 +678,7 @@ public final class DistantLand {
          this.appeared = 1.0F;
       }
 
-      this.fresh = false;
+      this.fresh &= isEarly;
       this.appeared = Math.clamp(this.complete && this.isWorthIt(camera, seam, now) ? this.appeared + step : this.appeared - step, 0.0F, 1.0F);
       this.reach = Mth.lerp(this.appeared * this.appeared * (3.0F - 2.0F * this.appeared), seam, Math.max(seam, Range.blocks()));
       this.plain.clear();
