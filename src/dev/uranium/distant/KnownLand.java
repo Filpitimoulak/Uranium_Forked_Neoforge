@@ -25,6 +25,7 @@ import net.minecraft.util.FileUtil;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.storage.RegionFile;
 import net.minecraft.world.level.chunk.storage.RegionFileStorage;
@@ -203,10 +204,21 @@ public final class KnownLand implements AutoCloseable {
    }
 
    public void remember(ChunkAccess chunk, int sea) {
-      if (!this.closed) {
+      if (!this.closed && !(this.onlyReads && isEmpty(chunk))) {
          this.seen.add(new KnownLand.Seen(chunk.getPos().x(), chunk.getPos().z(), SurfaceReader.read(chunk, sea, this.chorus), start(chunk)));
          LockSupport.unpark(this.thread);
       }
+   }
+
+   /** Where nothing was recorded, a replay has chunks without a single block. Land is there all the same. */
+   private static boolean isEmpty(ChunkAccess chunk) {
+      for (LevelChunkSection section : chunk.getSections()) {
+         if (!section.hasOnlyAir()) {
+            return false;
+         }
+      }
+
+      return true;
    }
 
    public long version() {

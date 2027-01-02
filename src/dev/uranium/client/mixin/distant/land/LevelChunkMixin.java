@@ -1,6 +1,7 @@
 package dev.uranium.client.mixin.distant.land;
 
 import dev.uranium.client.distant.ChunkStamp;
+import dev.uranium.client.distant.ReplayLand;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -34,11 +35,13 @@ abstract class LevelChunkMixin implements ChunkStamp {
       this.uranium$change();
    }
 
-   /** Not for the server's chunks: other threads change those, and nobody asks for theirs. */
+   /** No stamp for the server's chunks: other threads change those, and nobody asks for theirs. Only distant land of a replay follows them. */
    @Unique
    private void uranium$change() {
       if (this.level instanceof ClientLevel) {
          this.uranium$stamp = ++uranium$last;
+      } else {
+         ReplayLand.change((LevelChunk)(Object)this);
       }
    }
 

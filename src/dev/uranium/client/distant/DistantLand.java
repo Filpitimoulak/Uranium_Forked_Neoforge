@@ -133,6 +133,8 @@ public final class DistantLand {
    private static @Nullable BlockStateModelSet brokenWith;
    private @Nullable ClientLevel level;
    private @Nullable Explorer explorer;
+   /** Only in a replay. */
+   private @Nullable ReplayLand replay;
    private final BlockStateModelSet models;
    private final KnownLand known;
    private final @Nullable LandSeed seed;
@@ -407,7 +409,7 @@ public final class DistantLand {
 
       return new KnownLand(
          folder(minecraft, dimension, real), real == null, new RegionStorageInfo("uranium", dimension, "land"), registries.lookupOrThrow(Registries.BIOME),
-         real != null && LandPlants.hasChorus(real.getChunkSource().getGenerator()), false
+         real != null && LandPlants.hasChorus(real.getChunkSource().getGenerator()), Flashback.isReplay(minecraft.getSingleplayerServer())
       );
    }
 
@@ -467,6 +469,10 @@ public final class DistantLand {
          land.level = level;
          land.workers.heights(level.getMinY(), level.getHeight());
          land.explorer = new Explorer(level, land.known);
+         if (REMEMBER && real != null && Flashback.isReplay(server)) {
+            land.replay = new ReplayLand(real, land.known);
+         }
+
          return land;
       }
    }
@@ -516,6 +522,10 @@ public final class DistantLand {
       if (this.gpuCuller != null) {
          this.gpuCuller.close();
          this.gpuCuller = null;
+      }
+
+      if (this.replay != null) {
+         this.replay.close();
       }
 
       if (this.explorer != null) {
@@ -631,6 +641,10 @@ public final class DistantLand {
       this.real.soften(this.gpuCuller == null ? 0 : SoftChanges.border());
       if (REMEMBER) {
          this.explorer.update(chunkX, chunkZ, viewDistance);
+      }
+
+      if (this.replay != null) {
+         this.replay.update();
       }
 
       BlendedLand.follow();

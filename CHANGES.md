@@ -14,6 +14,9 @@ Changed by the owner of this repository with an AI agent, on 2 January 2027.
 3. For a world of one's own, the seed and generator are read from its save and distant land is made from them
    (`distant/LandOrigin.java`). Of a server, what was explored there is shown.
 4. Nothing is written into the explored land of that world while a replay runs.
+5. `client/distant/ReplayLand.java` keeps distant land as it is at that moment of the replay, also when the camera is far away from the
+   player who recorded. The server of the replay runs inside the game and has the recorded chunks. A chunk in which a block changes is
+   read again after half a second, and all others are looked through again and again, because of jumps in time.
 
 ## What it can't do
 
@@ -30,3 +33,6 @@ The game froze once, about two minutes into the first replay. The cause isn't kn
 of them three minutes in the same replay.
 
 Not tested: servers, the Nether and the End, and exporting a video.
+
+Number 5 is newer than these sessions. It was only tested without a game: a tower of stone bricks put into a chunk and taken out again
+changed distant land up to level 4 both times, a chunk without blocks changed nothing, and the files stayed the same.
