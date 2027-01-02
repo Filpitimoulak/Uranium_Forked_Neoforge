@@ -1,0 +1,32 @@
+# What is different from the original
+
+This branch is [Uranium](https://github.com/zogey/Uranium) for Fabric, 0.1.2+test19 (their commit 89797ad), with one addition: distant land
+shows in replays of the [Flashback](https://github.com/Moulberry/Flashback) mod. Flashback itself isn't changed. It is a trial to show the
+idea, not a release.
+
+Changed by the owner of this repository with an AI agent, on 2 January 2027.
+
+## How it works
+
+1. `client/compat/Flashback.java` notices that the server in the game is a replay.
+2. `client/distant/RecordedWorld.java` compares the ground of the first chunks with the explored land Uranium keeps of every world and
+   server (`distant/LandMatch.java`). At least 80 % of it has to be exactly the same.
+3. For a world of one's own, the seed and generator are read from its save and distant land is made from them
+   (`distant/LandOrigin.java`). Of a server, what was explored there is shown.
+4. Nothing is written into the explored land of that world while a replay runs.
+
+## What it can't do
+
+- The start of the recording must have been explored with Uranium on the same computer.
+- If the world needs data packs that the replay doesn't load, only its explored land is shown.
+- In worlds with fixed trees, distant trees can stand elsewhere than in the real world.
+
+## Tested
+
+By hand on 2 January 2027, Minecraft 26.4.1, Flashback 0.50.1, Fabric API 0.169.2+26.4, Vulkan on an AMD RX 9070 XT: two recordings in a
+singleplayer world, opened as replays in three sessions. The right world was found every time and distant land showed.
+
+The game froze once, about two minutes into the first replay. The cause isn't known. It didn't happen again in the other two sessions, one
+of them three minutes in the same replay.
+
+Not tested: servers, the Nether and the End, and exporting a video.
