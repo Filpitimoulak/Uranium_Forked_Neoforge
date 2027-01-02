@@ -50,6 +50,11 @@ public final class SoftChanges {
       SoftChanges.replay = replay;
    }
 
+   /** Whether a replay is shown, where changes of the land are seen from everywhere. */
+   static boolean isReplay() {
+      return replay;
+   }
+
    private static boolean isSoft() {
       return on || replay;
    }

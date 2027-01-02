@@ -149,6 +149,10 @@ public final class DistantLand {
       LandMemory.budgetMegabytes(VulkanAccess.deviceLocalMemoryMB(), Integer.getInteger("uranium.distant.memory")), Integer.getInteger("uranium.distant.memory") != null
    );
    private final SoftChanges changes = new SoftChanges(this.memory);
+   /** In a replay: land that was made again after a change and waits for the rest of it, so that all levels change together. */
+   private final Long2ObjectOpenHashMap<LandPiece> together = new Long2ObjectOpenHashMap<>();
+   private long togetherSince;
+   private static final long LONGEST_TOGETHER = 1500L;
    private final NightLights lights = new NightLights();
    private final LandPaints paints = new LandPaints();
    private final RealChunks real = new RealChunks();
@@ -633,6 +637,7 @@ public final class DistantLand {
       boolean pressured = LandWorkers.isHeapPressured(usedHeap, maxHeap);
       if (!paused) {
          this.receive();
+         this.showTogether(false);
       }
 
       this.askCard(!paused && !pressured);
@@ -976,6 +981,8 @@ public final class DistantLand {
             first = this.memory.add(shape, LandView.tileX(key), LandView.tileZ(key), LandView.level(key));
             if (first < 0) {
                // What only waits would take the place of what is seen.
+               this.showTogether(true);
+
                while (this.stage != null && (!this.stage.held.isEmpty() || this.nextStage != null)) {
                   this.showStage();
                }
@@ -1015,13 +1022,58 @@ public final class DistantLand {
                this.stage.others.put(key, "mask %x quick %b alone %b lacks %b".formatted(piece.exactMask, piece.quick, piece.isAlone, piece.lacksBuilding));
             }
 
-            this.show(piece);
+            if (this.waitsForOthers(piece)) {
+               if (this.together.isEmpty()) {
+                  this.togetherSince = Util.getMillis();
+               }
+
+               this.remove(this.together.put(key, piece));
+            } else {
+               this.remove(this.together.remove(key));
+               this.show(piece);
+            }
          }
 
          this.changed = true;
          this.stop.arrived(Util.getMillis());
          i++;
       }
+   }
+
+   /** Whether this is the new land of a piece that is in the picture. */
+   private boolean waitsForOthers(LandPiece piece) {
+      LandPiece before = this.pieces.get(piece.key);
+      return SoftChanges.isReplay() && !piece.quick && before != null && this.isChosen(before) && this.known.changedAt(piece.key) > before.version;
+   }
+
+   private boolean isChosen(LandPiece piece) {
+      return piece.place < this.chosen.size() && this.chosen.get(piece.place) == piece;
+   }
+
+   /** Shows what waits as soon as all land in the picture that has changed is there, or after a while, because somebody may be building all the time. */
+   private void showTogether(boolean now) {
+      if (this.together.isEmpty()) {
+         return;
+      }
+
+      if (!now && Util.getMillis() - this.togetherSince < LONGEST_TOGETHER) {
+         for (LandPiece piece : this.chosen) {
+            LandPiece next = this.together.get(piece.key);
+            if (this.known.changedAt(piece.key) > (next == null ? piece : next).version) {
+               return;
+            }
+         }
+      }
+
+      List<LandPiece> all = List.copyOf(this.together.values());
+      this.together.clear();
+
+      for (LandPiece piece : all) {
+         piece.old |= this.isOutdated(piece);
+         this.show(piece);
+      }
+
+      this.changed = true;
    }
 
    /** Whether the land or a setting has changed since this piece was made. What waits for its stage is asked again when it is shown: those that mark outdated pieces only see what is shown. */
@@ -1115,11 +1167,23 @@ public final class DistantLand {
 
    /** What must not be made again: it has arrived since the choice began, or waits for the rest of its stage. */
    private LongList withHeld() {
-      if (this.stage == null) {
+      if (this.stage == null && this.together.isEmpty()) {
          return this.arrived;
       }
 
       LongArrayList all = new LongArrayList(this.arrived);
+
+      for (LandPiece piece : this.together.values()) {
+         // One that is outdated again has to be made once more.
+         if (!this.isOutdated(piece)) {
+            all.add(piece.key);
+         }
+      }
+
+      if (this.stage == null) {
+         return all;
+      }
+
       all.addAll(this.stage.held.keySet());
       if (this.nextStage != null) {
          all.addAll(this.nextStage.held.keySet());

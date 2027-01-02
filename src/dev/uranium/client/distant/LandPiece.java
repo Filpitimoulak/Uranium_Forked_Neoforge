@@ -42,6 +42,8 @@ final class LandPiece {
    volatile long waitsSince;
    volatile int waitedAt;
    volatile boolean old;
+   /** In a replay: since when a choice waits for the new land of this one before it is drawn, in milliseconds. */
+   volatile long staleSince;
    /** What it was made with, see CalmColors and BlendedColors. */
    boolean calm;
    int blend;

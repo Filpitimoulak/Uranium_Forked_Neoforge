@@ -34,6 +34,7 @@ final class LandChoice implements LandView.Visitor {
    /** A piece that is kept for its trees may have columns so many times as large in the picture as usual. */
    private static final double COARSER = 3.0;
    private static final float OUT_OF_VIEW = 1.0E9F;
+   private static final long LONGEST_STALE = 2000L;
    private static final float BESIDE_THE_MIDDLE = 1.0E8F;
    /** In the order of what is missing: before everything else but the coarsest tiles. As the bits of a float. */
    private static final int AIMED = 0x7E000000;
@@ -337,6 +338,10 @@ final class LandChoice implements LandView.Visitor {
                this.near.guessed().add(key);
             }
          } else if (piece.old && !piece.quick) {
+            if (this.waitsForChange(piece)) {
+               return false;
+            }
+
             this.old.add(key);
          }
 
@@ -645,6 +650,42 @@ final class LandChoice implements LandView.Visitor {
    /** Trees would vanish if this one took the place of what is drawn there: it has none, or only those of some lists while the others show guessed ones. */
    private boolean lacksTrees(LandPiece piece) {
       return piece.isBareOfTrees() || this.lacksOwnTrees(piece) || piece.withoutTrees && !this.isDrawn(piece.key) && this.seen.isGuessed(piece.key);
+   }
+
+   /**
+    * In a replay: this one was made before the land changed, and a coarser one is drawn in its place. That one stays until this one is made again. Otherwise whoever comes closer sees the old land once more at
+    * every level. Not for long, because somebody may be building there all the time.
+    */
+   private boolean waitsForChange(LandPiece piece) {
+      if (!SoftChanges.isReplay() || this.isDrawn(piece.key) || !this.isDrawnAbove(piece.key)) {
+         return false;
+      }
+
+      if (piece.staleSince == 0L) {
+         piece.staleSince = this.now;
+      }
+
+      return this.now - piece.staleSince < LONGEST_STALE;
+   }
+
+   /** What is there already and only waits for its change isn't made in the quick way first, or it would change twice. */
+   private boolean isStale(long key) {
+      return SoftChanges.isReplay() && this.pieces.containsKey(key);
+   }
+
+   private boolean isDrawnAbove(long key) {
+      int x = LandView.tileX(key);
+      int z = LandView.tileZ(key);
+
+      for (int level = LandView.level(key) + 1; level <= 20; level++) {
+         x >>= 1;
+         z >>= 1;
+         if (this.isDrawn(LandView.key(level, x, z))) {
+            return true;
+         }
+      }
+
+      return false;
    }
 
    private boolean isDrawn(long key) {
@@ -1012,7 +1053,7 @@ final class LandChoice implements LandView.Visitor {
       for (int i = 0; i < codes.length; i++) {
          this.keys[i] = this.missing.getLong((int)codes[codes.length - 1 - i]);
          // Its quick version would have no trees, and nobody may see that there.
-         this.quick.set(i, !(this.near != null && this.near.real().contains(this.keys[i])) && !ONCE && this.closeInView > MANY && !LandPrograms.isFar(LandView.level(this.keys[i])));
+         this.quick.set(i, !(this.near != null && this.near.real().contains(this.keys[i])) && !this.isStale(this.keys[i]) && !ONCE && this.closeInView > MANY && !LandPrograms.isFar(LandView.level(this.keys[i])));
       }
 
       this.first = codes.length;
@@ -1058,7 +1099,7 @@ final class LandChoice implements LandView.Visitor {
 
       for (int i = asideCodes.length - 1; i >= 0; i--) {
          this.keys[at] = this.missing.getLong((int)asideCodes[i]);
-         this.quick.set(at, !(this.near != null && this.near.real().contains(this.keys[at])) && !ONCE && this.closeInView > MANY && !LandPrograms.isFar(LandView.level(this.keys[at])));
+         this.quick.set(at, !(this.near != null && this.near.real().contains(this.keys[at])) && !this.isStale(this.keys[at]) && !ONCE && this.closeInView > MANY && !LandPrograms.isFar(LandView.level(this.keys[at])));
          at++;
       }
 
@@ -1076,7 +1117,7 @@ final class LandChoice implements LandView.Visitor {
 
       for (int i = 0; i < oldKeys.length; i++) {
          long key = oldKeys[i];
-         oldCodes[i] = (long)Float.floatToIntBits((float)this.view.distance(LandView.level(key), LandView.tileX(key), LandView.tileZ(key))) << 32 | i;
+         oldCodes[i] = (long)Float.floatToIntBits((float)this.view.distance(LandView.level(key), LandView.tileX(key), LandView.tileZ(key)) + (SoftChanges.isReplay() && !this.isDrawn(key) ? OUT_OF_VIEW : 0.0F)) << 32 | i;
       }
 
       Arrays.sort(oldCodes);
