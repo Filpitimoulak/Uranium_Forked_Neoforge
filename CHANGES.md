@@ -3,7 +3,7 @@
 [Uranium](https://github.com/zogey/Uranium) is written for Fabric. This page says what was changed to make it a NeoForge mod, and why each
 thing was done the way it was. What the mod does for the player is unchanged.
 
-Changed by the owner of this repository with an AI agent, from 31 December 2026 on. State: Uranium 0.1.2+test17h.hotfix1 (their commit cba827c), built with NeoForge 26.4.1.9-beta.
+Changed by the owner of this repository with an AI agent, from 31 December 2026 on. State: Uranium 0.1.2+test19 (their commit 89797ad), built with NeoForge 26.4.1.9-beta.
 
 ## Why native code and not a translation layer
 
@@ -76,7 +76,7 @@ already started and ran without an error. That is the argument for checking mech
 - `tools/neoforge/native-check.py` looks for anything left of Fabric: files, words, mixins that are listed and missing or there and not
   listed, access lines and imports nobody uses.
 - `tools/neoforge/neo-mixin-report.py` reads NeoForge's patch files and names every place where a patch meets a mixin or a method Uranium
-  does itself. For this version that is 120 places. Each one has a line in `tools/neoforge/neo-verdicts.txt` saying whether NeoForge's
+  does itself. For this version that is 122 places. Each one has a line in `tools/neoforge/neo-verdicts.txt` saying whether NeoForge's
   change still happens and why. When Uranium or NeoForge changes such a place, its line is marked stale and has to be read again.
 
 ## What was tested
@@ -88,7 +88,11 @@ already started and ran without an error. That is the argument for checking mech
 
 - 0.1.2+test17h.hotfix1: the three menu changes were compared by hand with the version before, in Uranium's own menu (17 choices of
   Distant Range, the restart notice of Fixed Trees, dimmed sliders that stay). Same speed, no new error in the log.
+- 0.1.2+test19: Saved Land asks NeoForge for the mods and their jars where the original asks Fabric. On the benchmark world it wrote its
+  files, a start that compared them with freshly made land found 27049 pieces the same and none different, and the two starts after
+  that had all distant land after 14 seconds where it took 49 before. A dedicated server starts. No new error in the log, and not slower
+  than the version before (the update itself makes the land of High a little coarser, so the two are not the same work).
 
-Not tested: the fix for Radeon RX 400 and 500 cards of hotfix1, for lack of such a card (on another card it stays off, as it should),
+Not tested: the new menu entries of 0.1.2+test19 (Saved Land, the hint about ZGC, the notes about Vulkan) by hand, the fix for Radeon RX 400 and 500 cards of hotfix1, for lack of such a card (on another card it stays off, as it should),
 the module `entities.kept_states` switched on (it is off by default, as in the original), and a world with a mod that has its
 own air block.
