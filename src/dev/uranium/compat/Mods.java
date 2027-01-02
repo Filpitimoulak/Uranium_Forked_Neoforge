@@ -36,6 +36,16 @@ public final class Mods {
       return modList().getMods().stream().map(Mods::mod).toList();
    }
 
+   /** The jars and folders the mods were found in, each once and in the order of their paths. Not what lies inside the jar of another mod. */
+   public static List<Path> files() {
+      return modList().getMods().stream()
+         .flatMap(mod -> mod.getOwningFile().getFile().getContents().getContentRoots().stream())
+         .filter(root -> root.getFileSystem() == FileSystems.getDefault())
+         .distinct()
+         .sorted()
+         .toList();
+   }
+
    private static LoadingModList modList() {
       return FMLLoader.getCurrent().getLoadingModList();
    }

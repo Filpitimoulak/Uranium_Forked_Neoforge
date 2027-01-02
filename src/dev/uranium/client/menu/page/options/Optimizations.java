@@ -1,5 +1,7 @@
 package dev.uranium.client.menu.page.options;
 
+import dev.uranium.distant.Shapes;
+import dev.uranium.client.distant.Detail;
 import dev.uranium.Uranium;
 import dev.uranium.client.menu.page.MenuStyle;
 import dev.uranium.client.menu.page.Words;
@@ -54,6 +56,10 @@ final class Optimizations {
    }
 
    static String choose(String id, boolean on) {
+      if (on && id.equals(Shapes.NAME)) {
+         Detail.save();
+      }
+
       try {
          STATES.set(id, on);
          return needsRestart() ? Words.ours("uranium.optimizations.restart") : "";
@@ -86,12 +92,16 @@ final class Optimizations {
       return describe(module, STATES.get(module.id()));
    }
 
+   static String text(String value) {
+      return value.startsWith("uranium.") ? Words.ours(value) : value;
+   }
+
    private static String describe(Module module, ModuleStates.State now) {
       return switch (now.reason()) {
          case OTHER_MOD -> Words.ours("uranium.optimizations.other_mod", nameOf(now.otherMod()));
          case OVERLAP -> Words.ours("uranium.optimizations.overlap", nameOf(now.otherMod()));
          case FAILED -> Words.ours("uranium.optimizations.failed");
-         default -> module.what();
+         default -> text(module.what());
       };
    }
 

@@ -120,3 +120,5 @@ b213d009 ok: chunks.buried_blocks skips a block only when all six neighbours are
 6aea9f0c changed: NeoForge swaps a face shape that is a full square for Shapes.block(). world/BlockShapeCache.faceOcclusionShapes now does the same three lines.
 d8b8bfa9 changed: NeoForge counts a section's blocks with isEmpty() in place of isAir(). generation/block_columns/LevelChunkSectionMixin.uranium$count now does too.
 e18a36a6 changed: NeoForge counts a section's blocks with isEmpty() in place of isAir(). generation/block_columns/LevelChunkSectionMixin.uranium$count now does too.
+63b7ea9b ok: entities/card_corners/MinecraftMixin only adds CardCorners.prepare() at the TAIL of setLevel. NeoForge's LevelEvent.Unload is posted in the method's own lines, which still run.
+a26a4f15 ok: particles/kept_light/ParticleMixin wraps Particle.getLightCoords and keeps its answer for one block until a tick, packet or task. The lookup itself is original.call, so NeoForge's isEmissiveRendering(level, pos) and getLightEmission(level, pos) are asked every time the light is looked up.

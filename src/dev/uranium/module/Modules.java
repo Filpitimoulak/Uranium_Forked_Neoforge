@@ -6,10 +6,14 @@ import java.util.Set;
 
 public final class Modules {
    private static final List<Module> ALL = new ArrayList<>();
-   /** Written, but nobody has measured yet whether they gain anything, or measured and too dear to be on for all (real shapes, the dense list). Off until then, a line in uranium.properties switches them on. */
+   /**
+    * Off until a line in uranium.properties switches them on. Despite the name, several have been measured: they gained too little or cost too much to be on for
+    * all (real shapes, the dense list, threads.linux: +3 % in the slowest 1 % of frames on 30 threads; a player measured +9 % on 12 and +15 % on 8). Others wait for it.
+    */
    private static final Set<String> UNMEASURED = Set.of(
       "distant.boulders", "distant.cliffs",
-      "distant.dense_list", "distant.flat_land", "distant.hangings", "entities.kept_light", "entities.kept_states",
+      "distant.dense_list", "distant.flat_land", "distant.hangings",
+      "entities.kept_light", "entities.kept_states",
       "entities.names", "entities.resting", "terrain.one_filter", "view.clear_vignette",
       "distant.real_shapes", "entities.early_poses", "entities.section_clock", "generation.regions",
       "generation.steps", "terrain.narrow_sight",
@@ -116,6 +120,24 @@ public final class Modules {
          "sodium",
          "nvidium",
          "vulkanmod"
+      );
+      add(
+         "terrain.sign_sides",
+         "Sides of signs",
+         "Leaves out the text of a sign on a side that is empty or faces away from you.",
+         "The graphics card shows none of it anyway. Nearly edge-on it is still asked. If another mod changes how signs are drawn, this does nothing."
+      );
+      add(
+         "terrain.sign_letters",
+         "Letters of signs",
+         "Signs remember where their letters go. The game works out each letter of each sign anew in every frame.",
+         "The same numbers end up in the same places. Another text, color, glow or font counts at once. If another mod changes how signs or letters are drawn, this does nothing."
+      );
+      add(
+         "terrain.campfire_food",
+         "Food on campfires",
+         "Prepares only the food that lies on a campfire. The game prepares four items for each fire in every frame, also for empty places.",
+         "For an empty place nothing was drawn before either. If another mod changes how campfires are drawn, this does nothing."
       );
       add(
          "terrain.next_chunk",
@@ -501,6 +523,13 @@ public final class Modules {
          "asyncparticles"
       );
       add(
+         "particles.kept_light",
+         "Light of smoke",
+         "Smoke and other particles look up their light once per tick, not in every frame.",
+         "It is looked up again as soon as the particle is in another block or a tick, a packet or a light update may have changed something.",
+         "asyncparticles"
+      );
+      add(
          "particles.places",
          "Places for particles",
          "In every tick the game looks at 1,334 random blocks around you for smoke, drips and falling leaves. Those that can't have any are now passed over quickly.",
@@ -829,16 +858,34 @@ public final class Modules {
          "No value is rounded, so every pixel gets the same color."
       );
       add(
+         "distant.hide_edge",
+         "Distant land, hidden at the edge too",
+         "Pieces of distant land that lie across the edge of the picture are also left out while something is in front of them. Until now they were always drawn. On the ground a picture took 8 % less time in a Terralith world.",
+         "Each piece left out is looked at once more in the same frame, and drawn if any of it can be seen."
+      );
+      add(
+         "distant.hide_finer",
+         "Distant land, hidden more exactly",
+         "Whether a piece of distant land is behind something is looked up in finer depths, so more flat pieces behind hills are left out. In a Terralith world a picture took 15 % less time on the ground and 13 % less 60 blocks above it.",
+         "More depths are read for each piece. It is only left out if all of it is behind something, so the picture stays the same."
+      );
+      add(
+         "distant.hide_sooner",
+         "Distant land, hidden again sooner",
+         "Where hardly any distant land is behind something else, looking for it rests for up to 300 frames. Now turning the view ends the rest, and a jump or the dense list no longer begin one by mistake. While walking, the slowest pictures took 3.4 instead of 6.0 ms in one world.",
+         "What is drawn needlessly during a rest is behind something else and can't be seen."
+      );
+      add(
          "distant.shared_trees",
          "Distant land, whole trees",
          "Lets each tree of distant land grow only once. Every tile that it reaches shows the same one, close by and far away, so crowns are no longer cut where two tiles meet and trees no longer jump when you come closer. After joining, the land comes first and these trees a little later.",
          "The trees are other ones than before, as far away from the real ones as those. Real chunks stay as they are."
       );
       add(
-         "distant.hidden_land",
-         "Distant land, nothing behind hills",
-         "On OpenGL the graphics card says which pieces of distant land are behind something, real chunks too, and those aren't drawn. On Vulkan distant land does that in another way already.",
-         "The answer is up to four frames old. A piece that comes out from behind a hill in a very quick turn can be missing for so long."
+         "distant.tree_biomes",
+         "uranium.optimizations.tree_biomes",
+         "uranium.optimizations.tree_biomes.tip",
+         "Only the offsets of the same corners are reused. Each block still chooses its own nearest biome sample, in the same order."
       );
       add(
          "distant.trees_at_once",

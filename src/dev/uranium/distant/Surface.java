@@ -32,6 +32,8 @@ final class Surface {
     */
    private short @Nullable [] trunkEnd;
    @Nullable Hollows hollows;
+   /** Only where a column has more stretches of air than the one in hollows. */
+   @Nullable Gaps gaps;
    /** Only where a chunk has no floor. */
    @Nullable Islands islands;
    /** Only where something stands on the land. */
@@ -74,6 +76,25 @@ final class Surface {
       return (this.flags[i] & 1) != 0;
    }
 
+   /** Seen by an older version, for which a barrier was land. What is below it nobody knows. */
+   boolean isBarrier(int i) {
+      return this.top[i] != null && SurfaceReader.isUnseen(this.top[i]);
+   }
+
+   /** The same, but with air below the barrier: then the land under it is known. */
+   void lookThroughBarriers() {
+      for (int i = 0; i < this.flags.length && this.hollows != null; i++) {
+         if (this.isBarrier(i) && this.water[i] == LandTile.NONE && this.hollows.ground[i] != LandTile.NONE) {
+            this.ground[i] = this.hollows.ground[i];
+            this.top[i] = this.hollows.top[i];
+            this.deep[i] = LandMesher.earth(this.top[i]);
+            this.water[i] = this.hollows.water[i];
+            this.wet[i] = this.hollows.wet[i];
+            this.hollows.clear(i);
+         }
+      }
+   }
+
    private boolean isSame(int i, Surface other, int j) {
       return this.flags[i] == other.flags[j]
          && this.ground[i] == other.ground[j]
@@ -89,6 +110,7 @@ final class Surface {
          && this.trunkEnd(i) == other.trunkEnd(j)
          && isSame(this.biome[i], other.biome[j])
          && Hollows.isSame(this.hollows, i, other.hollows, j)
+         && Gaps.isSame(this.gaps, i, other.gaps, j)
          && Islands.isSame(this.islands, i, other.islands, j)
          && Footing.isSame(this.footing, i, other.footing, j)
          && Middle.isSame(this.middle, i, other.middle, j);
@@ -141,6 +163,14 @@ final class Surface {
       }
    }
 
+   private void gap(int i, @Nullable Gaps other, int j) {
+      if (other != null && other.has(j)) {
+         this.gaps().set(i, other.column(j));
+      } else if (this.gaps != null) {
+         this.gaps.set(i, null);
+      }
+   }
+
    private void foot(int i, @Nullable Footing other, int j) {
       if (other != null && other.has(j)) {
          this.footing().set(i, other.y[j], other.block[j]);
@@ -173,6 +203,14 @@ final class Surface {
       return this.footing;
    }
 
+   Gaps gaps() {
+      if (this.gaps == null) {
+         this.gaps = new Gaps(this.flags.length);
+      }
+
+      return this.gaps;
+   }
+
    Hollows hollows() {
       if (this.hollows == null) {
          this.hollows = new Hollows(this.flags.length);
@@ -200,6 +238,7 @@ final class Surface {
       this.endTrunk(i, other.trunkEnd(j));
       this.biome[i] = other.biome[j];
       this.hollow(i, other.hollows, j);
+      this.gap(i, other.gaps, j);
       this.island(i, other.islands, j);
       this.foot(i, other.footing, j);
       this.mid(i, other.middle, j);
@@ -248,6 +287,25 @@ final class Surface {
       return true;
    }
 
+   /** How far the ground of a column is from standing for all four here: 0 where at least half of those known reach as high, and no higher one could be taken. */
+   private int rank(int i, int x, int z) {
+      int known = 0;
+      int higher = 0;
+      int same = 0;
+
+      for (int part = 0; part < 4; part++) {
+         int other = this.index(x + (part & 1), z + (part >> 1));
+         if (this.isKnown(other)) {
+            known++;
+            higher += this.ground[other] > this.ground[i] ? 1 : 0;
+            same += this.ground[other] == this.ground[i] ? 1 : 0;
+         }
+      }
+
+      int wanted = (known + 1) / 2;
+      return Math.max(0, higher + 1 - wanted) + Math.max(0, wanted - higher - same);
+   }
+
    boolean shrink(int level, int x, int z, Surface fine, int fineX, int fineZ) {
       int first = level > 2 ? (level & 1) * 3 : 0;
       int best = -1;
@@ -264,7 +322,8 @@ final class Surface {
          int from = fine.index(fineX + (part & 1), fineZ + (part >> 1));
          if (fine.isKnown(from)) {
             known++;
-            best = best < 0 ? from : best;
+            // Of up to 2 x 2 columns that share one of level 1 or 2, see LandLattice.isMostlySolid. Coarser ones take turns with the corner.
+            best = best < 0 || level <= 2 && fine.rank(from, fineX, fineZ) < fine.rank(best, fineX, fineZ) ? from : best;
             if (fine.cover[from] > 0.0F) {
                cover += fine.cover[from];
                crowns += fine.cover[from] * fine.crown[from];
@@ -289,6 +348,7 @@ final class Surface {
       if (level > LandBlocks.LAST_LEVEL) {
          // Coarser land shows no single blocks.
          result.footing = null;
+         result.gaps = null;
       }
 
       // Only pieces of level 0 show single blocks above their footing.
@@ -385,6 +445,13 @@ final class Surface {
          tile.hollows().set(to, this.hollows, from);
       } else if (tile.hollows != null) {
          tile.hollows.clear(to);
+      }
+
+      if (this.gaps != null && this.gaps.has(from)) {
+         tile.gaps().set(to, this.gaps.column(from));
+         tile.gaps.seaFirst(to, tile.hollows());
+      } else if (tile.gaps != null) {
+         tile.gaps.set(to, null);
       }
 
       if (tile.isOpen && this.islands != null && this.islands.has(from)) {

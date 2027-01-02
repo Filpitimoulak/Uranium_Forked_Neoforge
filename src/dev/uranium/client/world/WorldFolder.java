@@ -2,6 +2,7 @@ package dev.uranium.client.world;
 
 import java.nio.file.Path;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.storage.LevelResource;
 
 /** Where a world of one's own is saved. */
 public final class WorldFolder {
@@ -14,5 +15,10 @@ public final class WorldFolder {
     */
    public static Path of(MinecraftServer server) {
       return server.storageSource.getLevelDirectory().path();
+   }
+
+   /** A folder inside it, like the one of its data packs. For the render thread, for the same reason. */
+   public static Path of(MinecraftServer server, LevelResource folder) {
+      return server.storageSource.getLevelDirectory().resourcePath(folder);
    }
 }

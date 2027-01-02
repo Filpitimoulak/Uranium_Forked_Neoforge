@@ -4,7 +4,7 @@ Uranium is free software under the GNU Lesser General Public License, version 3 
 
 **In the jar** there is no library and no other mod. Uranium runs with Minecraft and its libraries, and with NeoForge, Mixin and MixinExtras. None of them is part of this repository or of the jar.
 
-**From another version of Uranium:** [sheeno123](https://github.com/sheeno123/Uranium) changed Uranium under the same license (commit 18045e37, LGPL-3.0). From there come three parts: the loading screen that waits for distant land (`distant.loading`), trees that are the real ones at once (`distant.trees_at_once`), and distant land behind hills that OpenGL doesn't draw (`distant.hidden_land`). Thank you!
+**From another version of Uranium:** [sheeno123](https://github.com/sheeno123/Uranium) changed Uranium under the same license (commit 18045e37, LGPL-3.0). From there come two parts: the loading screen that waits for distant land (`distant.loading`) and trees that are the real ones at once (`distant.trees_at_once`). Thank you!
 
 **This NeoForge version** is a changed Uranium under the same license. What was changed, when and why is in [CHANGES.md](CHANGES.md) (first published on 1 January 2027). In a few places it does what NeoForge's version of the game does at the same place, written here after reading NeoForge's changes to the game ([NeoForge](https://github.com/neoforged/NeoForge), LGPL-2.1): counting a section's blocks with `isEmpty()`, one shared shape for a full face, mobs with parts, weak redstone power, quads with colors and normals of their own, and the events for name tags and render states. No file of NeoForge or of Minecraft is in this repository or in the jar.
 

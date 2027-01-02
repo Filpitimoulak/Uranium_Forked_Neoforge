@@ -7,7 +7,7 @@
 
 | Minecraft | Loader | Uranium |
 |---|---|---|
-| 26.4.1 | NeoForge 26.4.1.3-beta or newer, Java 25 | 0.1.2+test17h.hotfix1 |
+| 26.4.1 | NeoForge 26.4.1.3-beta or newer, Java 25 | 0.1.2+test19 |
 
 One mod for performance on Minecraft 26.4.1, with distant land, menus of its own and a zoom. What it does is the original's, see their README.
 
@@ -23,7 +23,7 @@ Press H in the game when you see it. It saves a picture and a text into the fold
 
 ## What it works with
 
-Sodium and Lithium can stay: Uranium turns off its own parts that would do the same thing twice. But Distant Land doesnt work next to Sodium, and Iris isnt supported. Other mods are asked wherever NeoForge lets them decide, the same as without Uranium.
+Sodium and Lithium can stay: Uranium turns off its own parts that would do the same thing twice. But Distant Land doesnt work next to Sodium, and Iris isnt supported. Distant Land also needs Vulkan, so look at the Graphics API in your Video Settings. Other mods are asked wherever NeoForge lets them decide, the same as without Uranium.
 
 Not in this version, because they only exist on Fabric: the Mod Menu entry, support for blocks drawn through Fabric's renderer, and the checks for armor layers added through Fabric API.
 

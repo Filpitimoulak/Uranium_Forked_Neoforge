@@ -2,6 +2,7 @@ package dev.uranium.distant;
 
 import dev.uranium.Uranium;
 import dev.uranium.generation.trees.FixedTrees;
+import dev.uranium.mixin.UraniumMixinPlugin;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.Arrays;
 import java.util.IdentityHashMap;
@@ -50,6 +51,7 @@ import net.minecraft.world.level.levelgen.material.rule.MaterialRule.HolderHolde
 import org.jspecify.annotations.Nullable;
 
 public final class LandSource {
+   private static final boolean TREE_BIOMES = UraniumMixinPlugin.states().isOn("distant.tree_biomes");
    private static final int QUART = 4;
    private static final int ABOVE_GUESS = 32;
    private static final float CLEAR_AIR = -0.3F;
@@ -75,6 +77,9 @@ public final class LandSource {
    private final DensityFunction soil;
    private boolean hasPrograms;
    private @Nullable LandPrograms programs;
+   private static final boolean LONE = !"false".equals(System.getProperty("uranium.distant.lone_columns"));
+   /** How many lone columns were looked at, for tests. */
+   static final java.util.concurrent.atomic.LongAdder LONES = new java.util.concurrent.atomic.LongAdder();
    private final LandCaves caves;
    private final @Nullable LandBuildings buildings;
    private final int minY;
@@ -200,7 +205,38 @@ public final class LandSource {
          card.copyGround(tile.ground);
       }
 
+      if (LONE && tile.level > 2 && !this.isOpen) {
+         this.lowerLone(tile);
+      }
+
       this.findSurface(context, tile, guess, card);
+   }
+
+   /**
+    * One place decides for a coarse column, and where that hits the only rock around, a needle stands there that is wider than the rock. So a column that is twice as high above all
+    * beside it as it is wide gets the height that at least half of its blocks reach, as closer ones do. Never below those beside it: a piece beside this one doesn't know of it, and there would be a hole.
+    */
+   private void lowerLone(LandTile tile) {
+      short[] before = null;
+
+      for (int x = 0; x < LandTile.SIZE; x++) {
+         for (int z = 0; z < LandTile.SIZE; z++) {
+            int i = LandTile.index(x, z);
+            short[] ground = before == null ? tile.ground : before;
+            int lowest = ground[i] - 2 * tile.step;
+            int beside = LandTile.NONE;
+
+            for (int k = 0; k < 9 && beside <= lowest; k++) {
+               beside = k == 4 ? beside : Math.max(beside, ground[LandTile.index(x + k / 3 - 1, z + k % 3 - 1)]);
+            }
+
+            if (ground[i] != LandTile.NONE && beside != LandTile.NONE && beside <= lowest) {
+               before = before == null ? tile.ground.clone() : before;
+               tile.ground[i] = (short)this.formulas.get().lattice.half(tile.x + x * tile.step, tile.z + z * tile.step, tile.step, beside, ground[i]);
+               LONES.increment();
+            }
+         }
+      }
    }
 
    /**
@@ -794,7 +830,7 @@ public final class LandSource {
             } else if (y > bed) {
                continue;
             } else {
-               Holder<Biome> biome = nearby.at(blockX, y, blockZ);
+               Holder<Biome> biome = nearby.column == null ? nearby.at(blockX, y, blockZ) : nearby.column.at(blockX, y, blockZ);
                int below = blocks == null || isRaised ? 8 : blocks.rowDown(blocks.before, column, y, 8);
                below = below == 8 ? 64 : below;
                block = book.block(biome, y, above, below, water);
@@ -1003,6 +1039,7 @@ public final class LandSource {
       private final Holder<Biome>[] found;
       private final int[] heights;
       private final @Nullable BiomeManager moved;
+      private final @Nullable BiomeColumn column;
       private @Nullable Holder<Biome> instead;
 
       Nearby(SamplerContext context, LandTile tile, @Nullable CardLand card) {
@@ -1030,7 +1067,15 @@ public final class LandSource {
          }
 
          this.biomes = LandSource.this.biomes.createResolver(formulas.climate(own));
-         this.moved = tile.step < 4 ? new BiomeManager(this::find, BiomeManager.obfuscateSeed(LandSource.this.state.seed())) : null;
+         if (tile.step < 4) {
+            long seed = BiomeManager.obfuscateSeed(LandSource.this.state.seed());
+            NoiseBiomeResolver source = this::find;
+            this.moved = new BiomeManager(source, seed);
+            this.column = TREE_BIOMES && tile.isForTrees ? new BiomeColumn(source, seed) : null;
+         } else {
+            this.moved = null;
+            this.column = null;
+         }
       }
 
       Holder<Biome> at(int blockX, int blockY, int blockZ) {

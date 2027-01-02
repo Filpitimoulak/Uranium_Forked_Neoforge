@@ -4,7 +4,9 @@ import dev.uranium.client.distant.DistantLand;
 import dev.uranium.client.distant.Range;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.MultiLineTextWidget;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import org.jspecify.annotations.Nullable;
@@ -18,9 +20,21 @@ public final class PlainLandScreen extends PlainSettingsScreen {
    @Override
    protected void addOptions() {
       this.big(this.toggle("uranium.quality.distant", DistantLand.isOn(), DistantLand::turn, PlainSettingsScreen::whyLandIsMissing));
-      if (DistantLand.isOn() && !DistantLand.madeByProcessor().isEmpty()) {
+      if (DistantLand.isOn() && !DistantSettings.remark().isEmpty()) {
          // Not a heading: those have one line, and in a small window this one doesn't fit.
-         this.list.addBig(new MultiLineTextWidget(Component.literal(DistantLand.madeByProcessor()), this.font).setMaxWidth(this.list.getRowWidth()).setCentered(true));
+         int width = this.list.getRowWidth();
+         this.list.addBig(new MultiLineTextWidget(Component.literal(DistantSettings.remark()), this.font) {
+            /** The list puts it at the left of the row, and it is only as wide as its longest line. */
+            @Override
+            public void setX(int x) {
+               super.setX(x + (width - this.getWidth()) / 2);
+            }
+         }.setMaxWidth(width).setCentered(true));
+         if (DistantSettings.isAboutZgc()) {
+            this.list.addBig(Button.builder(Component.translatable("uranium.land.zgc.how"), pressed -> DistantSettings.explainZgc(this))
+               .tooltip(Tooltip.create(Component.translatable("uranium.land.zgc.how.tip")))
+               .build());
+         }
       }
 
       this.list.addBig(this.slider(Joined.quality(), PlainSettingsScreen::whyNoLand));
