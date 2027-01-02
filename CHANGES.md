@@ -23,6 +23,7 @@ Changed by the owner of this repository with an AI agent, on 2 January 2027.
 8. In a replay, the land around the recorded player is kept ready at all levels of detail, as far as chunks were recorded, also at levels nobody sees at the moment. Only as long as distant land takes less than 60 % of its memory on the graphics card. A change is read after 0.1 seconds, and then at most once a second for each chunk.
 9. The stored land of a world is as it was at the end of a recording, or later. So in a replay, distant land is only shown once the chunks of the replay were read, after 15 seconds at the latest. Only the server's chunks are read there, no longer those of the client. Land outside of what the replay has loaded at a moment still looks as it was seen last.
 10. After a jump in time in a replay, all changed chunks are read before anything is shown, and then the land changes without a fade. Finished land around the recorded player is kept for each moment that was shown, in up to 256 MB of memory (at most a sixteenth of what Java may use), and shown again at once when the land looks like that again. What was never shown has to be made first.
+11. After a jump back in a replay, land that isn't made anew yet would show what comes later. It is taken away at all levels at once and made like land that is missing in the picture, so there can be a gap for a moment.
 
 ## What it can't do
 
@@ -40,6 +41,6 @@ of them three minutes in the same replay.
 
 Not tested: servers, the Nether and the End, and exporting a video.
 
-Numbers 5 to 10 are newer than these sessions. Number 5 was only tested without a game: a tower of stone bricks put into a chunk and taken out again
+Numbers 5 to 11 are newer than these sessions. Number 5 was only tested without a game: a tower of stone bricks put into a chunk and taken out again
 changed distant land up to level 4 both times, a chunk without blocks changed nothing, and the files stayed the same.
-Of number 10 it also covers that the same land is recognised. Numbers 6 to 9 were not covered by it.
+Of number 10 it also covers that the same land is recognised. Numbers 6 to 9 and 11 were not covered by it.

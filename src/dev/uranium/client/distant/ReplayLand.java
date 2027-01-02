@@ -28,7 +28,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class ReplayLand {
    private static final long MILLIS_BETWEEN_STEPS = 50L;
-   private static final long MILLIS_BETWEEN_LOOKS = 1000L;
+   private static final long MILLIS_BETWEEN_LOOKS = 250L;
    /** So often a chunk in which somebody builds is read again. Longer than a soft change, or the next one would cut it short. */
    private static final long MILLIS_BETWEEN_READS = 1000L;
    /** What changes together is read together. */
@@ -41,9 +41,12 @@ public final class ReplayLand {
    private static final long NANOS_AT_FIRST = 25_000_000L;
    private static final long MILLIS_BETWEEN_FIRST_LOOKS = 250L;
    private static final long LONGEST_FIRST = 15000L;
-   private static final int LOOKS_BETWEEN_REPORTS = 10;
+   private static final int LOOKS_BETWEEN_REPORTS = 40;
    /** After a jump in time every chunk may have changed at once. */
    private static final int MANY = 32;
+   /** In ticks. Much more than passes between two steps, also when a replay runs fast. */
+   private static final long LEAP = 100L;
+   private static final long AFTER_BACK = 500L;
    private static final long LONGEST_JUMP = 2000L;
    private static final long AFTER_JUMP = 2500L;
    private static volatile @Nullable ReplayLand current;
@@ -57,6 +60,9 @@ public final class ReplayLand {
    /** Many chunks changed at once, and not all of them are read yet. Until then the picture stays as it is, or it would show land from two moments. */
    private volatile boolean jumping;
    private volatile long jumpedAt = -AFTER_JUMP;
+   private volatile long endedAt = -AFTER_BACK;
+   /** How many of them went back. */
+   private volatile int jumps;
    /** Where all levels of the land are kept ready, in chunks. */
    record Around(int x, int z, int radius) {
    }
@@ -77,6 +83,12 @@ public final class ReplayLand {
    private long firstVersion;
    private int loadedBefore;
    private int replaced;
+   private long time;
+   private boolean hasTime;
+   /** All blocks of a chunk that was read before were put in again. */
+   private volatile boolean wasReset;
+   private boolean isBack;
+   private String reason = "";
    private boolean isAllRead;
    private final LongArrayList all = new LongArrayList();
    private final LongArrayList fresh = new LongArrayList();
@@ -96,6 +108,16 @@ public final class ReplayLand {
    }
 
    /** From every chunk of a server, so it has to be quick while no replay is shown. */
+   /** All blocks of a chunk were put in again. */
+   public static void reset(LevelChunk chunk) {
+      ReplayLand land = current;
+      if (land != null && chunk.getLevel() == land.level && land.level.getServer().isSameThread() && land.read.get(chunk.getPos().pack()) == chunk) {
+         land.wasReset = true;
+      }
+
+      change(chunk);
+   }
+
    public static void change(LevelChunk chunk) {
       ReplayLand land = current;
       if (land != null && chunk.getLevel() == land.level) {
@@ -113,6 +135,15 @@ public final class ReplayLand {
 
    boolean isJumping() {
       return this.jumping;
+   }
+
+   int jumpsBack() {
+      return this.jumps;
+   }
+
+   /** What changes just after a jump back still belongs to it. */
+   boolean isJustBack() {
+      return Util.getMillis() - this.endedAt < AFTER_BACK;
    }
 
    boolean hasJumped() {
@@ -178,7 +209,7 @@ public final class ReplayLand {
          }
 
          // Taken away first: what changes while it is read counts as a new change.
-         if ((this.jumping || now - entry.getValue() >= MILLIS_TO_SETTLE && now - this.readAt.getOrDefault(entry.getKey(), 0L) >= MILLIS_BETWEEN_READS) && this.changed.remove(entry.getKey(), entry.getValue())) {
+         if ((this.jumping || now - this.endedAt < AFTER_BACK || now - entry.getValue() >= MILLIS_TO_SETTLE && now - this.readAt.getOrDefault(entry.getKey(), 0L) >= MILLIS_BETWEEN_READS) && this.changed.remove(entry.getKey(), entry.getValue())) {
             this.readAt.put(entry.getKey(), now);
             this.read(entry.getKey());
             this.changes++;
@@ -243,17 +274,37 @@ public final class ReplayLand {
       return Math.max(Math.abs(one.x() - ChunkPos.getX(other)), Math.abs(one.z() - ChunkPos.getZ(other)));
    }
 
+   /**
+    * Going back in time, the blocks of a whole chunk are put in again, or it is another chunk, and the time of the level goes back. A leap forward is no harm: what is shown until the new land is there is only
+    * too old.
+    */
    private void watchJump(long now) {
-      int many = this.changed.size() + this.replaced;
+      long time = this.level.getGameTime();
+      long leap = this.hasTime ? time - this.time : 0L;
+      this.time = time;
+      this.hasTime = true;
+      if (!this.caughtUp) {
+         this.wasReset = false;
+         return;
+      }
+
       if (this.jumping) {
-         boolean isReading = this.changed.size() >= MANY / 4 || this.replaced >= MANY && !this.fresh.isEmpty() || !this.known.isIdle();
-         this.jumping = isReading && now - this.jumpedAt < LONGEST_JUMP;
-         if (!this.jumping) {
-            Uranium.LOGGER.info("A jump in this replay: distant land was read again within {} ms", now - this.jumpedAt);
+         this.isBack |= leap < 0L;
+         long since = this.jumpedAt;
+         boolean isReading = this.changed.values().stream().anyMatch(at -> at <= since) || this.replaced > 0 && !this.fresh.isEmpty() || !this.known.isIdle();
+         if (!isReading || now - since >= LONGEST_JUMP) {
+            Uranium.LOGGER.info("A jump {} in this replay ({}): distant land was read again within {} ms", this.isBack ? "back" : "ahead", this.reason, now - since);
             this.replaced = 0;
+            this.endedAt = now;
+            this.jumps += this.isBack ? 1 : 0;
+            this.jumping = false;
          }
-      } else if (this.caughtUp && many >= MANY && now - this.jumpedAt > LONGEST_JUMP / 4) {
+      } else if (leap < 0L || this.wasReset || this.replaced > 0 || leap > LEAP || this.changed.size() >= MANY) {
+         boolean isAhead = leap > LEAP;
          this.jumpedAt = now;
+         this.isBack = !isAhead;
+         this.reason = leap + " ticks, " + this.changed.size() + " chunks changed, " + this.replaced + " replaced" + (this.wasReset ? ", some put in again" : "");
+         this.wasReset = false;
          this.jumping = true;
          this.look();
       }

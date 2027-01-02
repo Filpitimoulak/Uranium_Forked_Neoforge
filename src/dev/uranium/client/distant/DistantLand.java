@@ -154,6 +154,10 @@ public final class DistantLand {
    private long togetherSince;
    private final PastLand past = new PastLand();
    private long pastVersion;
+   private int jumpsBack;
+   /** In a replay: land that was begun before this version may be from after the moment that is shown now. */
+   private long backVersion;
+   private long forgottenVersion;
    private static final long LONGEST_TOGETHER = 1500L;
    private final NightLights lights = new NightLights();
    private final LandPaints paints = new LandPaints();
@@ -642,6 +646,11 @@ public final class DistantLand {
          if (this.replay != null && this.replay.isCaughtUp() && !this.replay.isJumping()) {
             SoftChanges.jump(this.replay.hasJumped());
             this.showPast();
+            if (this.replay.jumpsBack() != this.jumpsBack || this.replay.isJustBack()) {
+               this.forgetFuture(this.replay.jumpsBack() != this.jumpsBack);
+               this.jumpsBack = this.replay.jumpsBack();
+            }
+
             this.showTogether(false);
          }
       }
@@ -975,6 +984,13 @@ public final class DistantLand {
          }
 
          long key = finished.key();
+         if (finished.version() < this.backVersion && this.known.changedAt(key) > finished.version()) {
+            // It was begun before a jump back. The next choice asks for it again.
+            this.changed = true;
+            i++;
+            continue;
+         }
+
          LandQuads shape = finished.quads();
          int first = shape.count() == 0 ? 0 : this.memory.add(shape, LandView.tileX(key), LandView.tileZ(key), LandView.level(key));
          if (first < 0) {
@@ -1098,6 +1114,41 @@ public final class DistantLand {
          this.show(this.piece(past, first, version));
          this.changed = true;
       }
+   }
+
+   /**
+    * After a jump back in a replay: land that isn't made anew yet shows what comes later. It is taken away at all levels, also where that leaves a gap for a moment, and made as land that is missing in the picture.
+    */
+   private void forgetFuture(boolean always) {
+      long version = this.known.version();
+      if (!always && version == this.forgottenVersion) {
+         return;
+      }
+
+      this.forgottenVersion = version;
+      this.backVersion = version;
+      this.showTogether(true);
+      this.chosenVersion += this.changes.finish(Util.getMillis(), true) ? 1 : 0;
+
+      for (LandPiece piece : List.copyOf(this.pieces.values())) {
+         if (this.known.changedAt(piece.key) <= piece.version) {
+            continue;
+         }
+
+         if (this.isChosen(piece)) {
+            LandPiece nothing = new LandPiece(piece.key, LandQuads.none(), 0, piece.version, false, false);
+            nothing.place = piece.place;
+            this.chosen.set(piece.place, nothing);
+            this.order.change(piece.place, nothing);
+            this.chosenVersion++;
+         }
+
+         this.pieces.remove(piece.key);
+         this.remove(piece);
+         piece.gone = !piece.isLeft;
+      }
+
+      this.changed = true;
    }
 
    /** Whether this is the new land of a piece that is in the picture. */
