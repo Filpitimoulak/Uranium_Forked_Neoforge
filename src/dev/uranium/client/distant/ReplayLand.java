@@ -15,7 +15,9 @@ import net.minecraft.util.Util;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -25,8 +27,8 @@ import org.jspecify.annotations.Nullable;
 public final class ReplayLand {
    private static final long MILLIS_BETWEEN_STEPS = 50L;
    private static final long MILLIS_BETWEEN_LOOKS = 1000L;
-   /** So often a chunk in which somebody builds is read again. */
-   private static final long MILLIS_BETWEEN_READS = 500L;
+   /** So often a chunk in which somebody builds is read again. Longer than a soft change, or the next one would cut it short. */
+   private static final long MILLIS_BETWEEN_READS = 1000L;
    /** Of the 50 ms of each tick. In a test without the game, reading one chunk took 0.03 to 0.15 ms. */
    private static final long NANOS_PER_STEP = 2_000_000L;
    /** While there are chunks that were never read, as after the start and after a jump. */
@@ -44,6 +46,7 @@ public final class ReplayLand {
    /** The entity whose eyes this game looks through, and where the camera is. */
    private volatile int viewer;
    private volatile long camera;
+   private volatile int seen;
    private long lastStep;
    // From here on only for the server's thread.
    private final LongOpenHashSet read = new LongOpenHashSet();
@@ -73,7 +76,8 @@ public final class ReplayLand {
    }
 
    /** Once in each frame. */
-   void update(int viewer, int chunkX, int chunkZ) {
+   void update(int viewer, int chunkX, int chunkZ, int viewDistance) {
+      this.seen = viewDistance;
       this.viewer = viewer;
       this.camera = ChunkPos.pack(chunkX, chunkZ);
       long now = Util.getMillis();
@@ -185,7 +189,7 @@ public final class ReplayLand {
       this.read.retainAll(new LongOpenHashSet(this.all));
 
       for (int i = 0; i < this.all.size(); i++) {
-         if (!this.read.contains(this.all.getLong(i))) {
+         if (!this.read.contains(this.all.getLong(i)) && !this.isSeen(this.all.getLong(i))) {
             this.fresh.add(this.all.getLong(i));
          }
       }
@@ -197,12 +201,28 @@ public final class ReplayLand {
             close += distance(this.kept, this.all.getLong(i)) <= 8 ? 1 : 0;
          }
 
-         Uranium.LOGGER.info("Distant land follows this replay: {} chunks loaded, {} not read yet, {} times one that had changed, {} waiting; the recorder is {}, {} of the 289 closest to it are loaded", this.all.size(),
-            this.fresh.size(), this.changes, this.changed.size(), this.kept == null ? "not found" : distance(this.kept, this.camera) + " chunks away from the camera", close);
+         Uranium.LOGGER.info("Distant land follows this replay: {} chunks loaded, {} not read yet, {} times one that had changed, {} waiting; the recorder is {}, {} of the 289 closest to it are loaded; light above the ground there is {} of 15", this.all.size(),
+            this.fresh.size(), this.changes, this.changed.size(), this.kept == null ? "not found" : distance(this.kept, this.camera) + " chunks away from the camera", close, this.light());
       }
    }
 
+   /** Around the camera Explorer reads what is in the picture. Only one of the two reads a chunk: if they didn't agree on it, land would change to and fro. */
+   private boolean isSeen(long pos) {
+      long camera = this.camera;
+      return Math.max(Math.abs(ChunkPos.getX(pos) - ChunkPos.getX(camera)), Math.abs(ChunkPos.getZ(pos) - ChunkPos.getZ(camera))) <= this.seen;
+   }
+
+   /** Overhangs are only found with light, see SurfaceReader. */
+   private int light() {
+      return this.kept == null ? -1 : this.level.getBrightness(LightLayer.SKY, this.level.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, this.kept.getWorldPosition()).above());
+   }
+
    private void read(long pos) {
+      if (this.isSeen(pos)) {
+         this.read.remove(pos);
+         return;
+      }
+
       ServerChunkCache chunks = this.level.getChunkSource();
       LevelChunk chunk = chunks.getChunkNow(ChunkPos.getX(pos), ChunkPos.getZ(pos));
       if (chunk != null) {

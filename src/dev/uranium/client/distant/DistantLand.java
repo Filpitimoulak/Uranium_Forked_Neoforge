@@ -471,6 +471,7 @@ public final class DistantLand {
          land.explorer = new Explorer(level, land.known);
          if (REMEMBER && real != null && Flashback.isReplay(server)) {
             land.replay = new ReplayLand(real, land.known);
+            SoftChanges.inReplay(true);
          }
 
          return land;
@@ -526,6 +527,7 @@ public final class DistantLand {
 
       if (this.replay != null) {
          this.replay.close();
+         SoftChanges.inReplay(false);
       }
 
       if (this.explorer != null) {
@@ -644,7 +646,7 @@ public final class DistantLand {
       }
 
       if (this.replay != null) {
-         this.replay.update(Minecraft.getInstance().player == null ? -1 : Minecraft.getInstance().player.getId(), chunkX, chunkZ);
+         this.replay.update(Minecraft.getInstance().player == null ? -1 : Minecraft.getInstance().player.getId(), chunkX, chunkZ, viewDistance);
       }
 
       BlendedLand.follow();

@@ -34,6 +34,8 @@ public final class SoftChanges {
    private final List<LandPiece> leaving = new ArrayList<>();
    private final List<LandPiece> arriving = new ArrayList<>();
    private int mark;
+   /** Land changes all the time in a replay, and somebody is filming it. So there it always changes softly, and takes twice as long. */
+   private static volatile boolean replay;
 
    SoftChanges(LandMemory memory) {
       this.memory = memory;
@@ -41,6 +43,19 @@ public final class SoftChanges {
 
    public static boolean isOn() {
       return on;
+   }
+
+   /** With the first and the last frame of a replay. */
+   static void inReplay(boolean replay) {
+      SoftChanges.replay = replay;
+   }
+
+   private static boolean isSoft() {
+      return on || replay;
+   }
+
+   private static int step() {
+      return replay ? 2 * STEP : STEP;
    }
 
    public static void turn(boolean on) {
@@ -57,22 +72,22 @@ public final class SoftChanges {
 
    /** How long real chunks take to replace the land, in hundredths of a second: the game's own Chunk Fade. */
    static int border() {
-      return on ? Math.clamp(Math.round(Minecraft.getInstance().options.chunkSectionFadeInTime().get() * 100.0), 0, 200) : 0;
+      return isSoft() ? Math.clamp(Math.round(Minecraft.getInstance().options.chunkSectionFadeInTime().get() * 100.0), 0, 200) : 0;
    }
 
    /** What the shader reads as LandChange. */
    static Vector4f clocks(long now, boolean isChunkChanging) {
-      return new Vector4f(now % (STEP * ROUND) / (float)STEP, LENGTH, isChunkChanging ? border() : 0.0F, now % (CHUNK_ROUND * 10L) / 10.0F);
+      return new Vector4f(now % (step() * ROUND) / (float)step(), LENGTH, isChunkChanging ? border() : 0.0F, now % (CHUNK_ROUND * 10L) / 10.0F);
    }
 
    /** Changes begin with the next step of the clock. */
    private static long start(long now) {
-      return (now / STEP + 1L) * STEP;
+      return (now / step() + 1L) * step();
    }
 
    /** The start of a change as the shader reads it, never 0 and never 63, which stand for none. */
    static int code(long start, boolean leaves) {
-      return 1 + (int)(start / STEP % ROUND) * 2 + (leaves ? 1 : 0);
+      return 1 + (int)(start / step() % ROUND) * 2 + (leaves ? 1 : 0);
    }
 
    /** The same for a chunk, never 0. */
@@ -90,7 +105,7 @@ public final class SoftChanges {
 
    /** After another choice. Only what covers the same place as something that goes is changed softly, everything else is simply there. */
    void chosen(List<LandPiece> before, List<LandPiece> after, long now) {
-      if (!on || before.isEmpty()) {
+      if (!isSoft() || before.isEmpty()) {
          return;
       }
 
@@ -158,7 +173,7 @@ public final class SoftChanges {
 
    /** One piece was made anew. True if its old land stays for a moment, then its memory is given back later. */
    boolean replaced(LandPiece old, LandPiece piece, long now) {
-      if (!on || old.gone || old.shape.count() == 0 || this.leaving.size() >= MOST_PIECES) {
+      if (!isSoft() || old.gone || old.shape.count() == 0 || this.leaving.size() >= MOST_PIECES) {
          return false;
       }
 
@@ -240,7 +255,7 @@ public final class SoftChanges {
 
       for (int i = this.leaving.size() - 1; i >= 0; i--) {
          LandPiece piece = this.leaving.get(i);
-         if (all || !on || now - piece.changedAt > LENGTH * STEP) {
+         if (all || !isSoft() || now - piece.changedAt > LENGTH * step()) {
             this.leaving.remove(i);
             this.end(piece);
             some = true;
@@ -249,7 +264,7 @@ public final class SoftChanges {
 
       for (int i = this.arriving.size() - 1; i >= 0; i--) {
          LandPiece piece = this.arriving.get(i);
-         if (all || !on || now - piece.changedAt > LENGTH * STEP) {
+         if (all || !isSoft() || now - piece.changedAt > LENGTH * step()) {
             this.arriving.remove(i);
             this.end(piece);
             some = true;

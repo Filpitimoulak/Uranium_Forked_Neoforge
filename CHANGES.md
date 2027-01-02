@@ -16,8 +16,9 @@ Changed by the owner of this repository with an AI agent, on 2 January 2027.
 4. Nothing is written into the explored land of that world while a replay runs.
 5. `client/distant/ReplayLand.java` keeps distant land as it is at that moment of the replay, also when the camera is far away from the
    player who recorded. The server of the replay runs inside the game and has the recorded chunks. A chunk in which a block changes is
-   read again after half a second, and all others are looked through again and again, because of jumps in time.
+   read again after a second, and all others are looked through again and again, because of jumps in time.
    The chunks around the recorded player are kept loaded, wherever the camera is.
+6. In a replay, Uranium's own Soft Changes are always on and take 0.7 instead of 0.35 seconds, so distant land fades from one state to the next.
 
 ## What it can't do
 
@@ -35,5 +36,6 @@ of them three minutes in the same replay.
 
 Not tested: servers, the Nether and the End, and exporting a video.
 
-Number 5 is newer than these sessions. It was only tested without a game: a tower of stone bricks put into a chunk and taken out again
+Numbers 5 and 6 are newer than these sessions. Number 5 was only tested without a game: a tower of stone bricks put into a chunk and taken out again
 changed distant land up to level 4 both times, a chunk without blocks changed nothing, and the files stayed the same.
+Number 6 was not tested.
