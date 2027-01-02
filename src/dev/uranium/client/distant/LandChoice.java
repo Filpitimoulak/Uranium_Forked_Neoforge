@@ -177,6 +177,56 @@ final class LandChoice implements LandView.Visitor {
       this.chosen = new ArrayList<>(pieces.size());
    }
 
+   /** In a replay: where all levels are kept ready, and whether there is memory for those that aren't there yet. */
+   ReplayLand.@Nullable Around around;
+   boolean hasRoom;
+   int ready;
+   int unready;
+
+   /**
+    * Around the player who was recorded, land is made at all levels, also at those that nobody sees now, and made again when it changes. So whoever comes closer or goes away finds it as it is. All of this comes
+    * after what is in the picture.
+    */
+   private void keepReady() {
+      if (this.around == null) {
+         return;
+      }
+
+      LongOpenHashSet asked = new LongOpenHashSet(this.missing);
+      int fromX = (this.around.x() - this.around.radius()) * 16;
+      int fromZ = (this.around.z() - this.around.radius()) * 16;
+      int toX = (this.around.x() + this.around.radius()) * 16 + 15;
+      int toZ = (this.around.z() + this.around.radius()) * 16 + 15;
+
+      for (int level = 0; level <= this.coarsest; level++) {
+         for (int x = fromX >> level + 5; x <= toX >> level + 5; x++) {
+            for (int z = fromZ >> level + 5; z <= toZ >> level + 5; z++) {
+               if (this.view.distance(level, x, z) > this.view.range()) {
+                  continue;
+               }
+
+               long key = LandView.key(level, x, z);
+               LandPiece piece = this.pieces.get(key);
+               this.ready++;
+               if (piece != null && !piece.quick) {
+                  piece.used = this.hasRoom ? this.turn : piece.used;
+                  if (piece.old) {
+                     this.unready++;
+                     if (!asked.contains(key)) {
+                        this.old.add(key);
+                     }
+                  }
+               } else {
+                  this.unready++;
+                  if (this.hasRoom && !asked.contains(key) && !this.simpleKeys.contains(key)) {
+                     this.later.add(key);
+                  }
+               }
+            }
+         }
+      }
+   }
+
    void make() {
       if (this.near == null || this.hasJumped) {
          this.seen.clear();
@@ -198,6 +248,7 @@ final class LandChoice implements LandView.Visitor {
       }
 
       this.view.visit(this);
+      this.keepReady();
       this.seen.wasWhole = this.near == null && this.missingInView == 0;
       if (this.near != null) {
          this.seen.look(this.chosen, this.near, this);

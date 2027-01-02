@@ -4,6 +4,7 @@ import dev.uranium.Uranium;
 import dev.uranium.distant.KnownLand;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -29,6 +30,8 @@ public final class ReplayLand {
    private static final long MILLIS_BETWEEN_LOOKS = 1000L;
    /** So often a chunk in which somebody builds is read again. Longer than a soft change, or the next one would cut it short. */
    private static final long MILLIS_BETWEEN_READS = 1000L;
+   /** What changes together is read together. */
+   private static final long MILLIS_TO_SETTLE = 100L;
    /** Of the 50 ms of each tick. In a test without the game, reading one chunk took 0.03 to 0.15 ms. */
    private static final long NANOS_PER_STEP = 2_000_000L;
    /** While there are chunks that were never read, as after the start and after a jump. */
@@ -43,6 +46,15 @@ public final class ReplayLand {
    private final Map<Long, Long> changed = new ConcurrentHashMap<>();
    private final AtomicBoolean waiting = new AtomicBoolean();
    private volatile boolean closed;
+   /** Where all levels of the land are kept ready, in chunks. */
+   record Around(int x, int z, int radius) {
+   }
+
+   private volatile @Nullable Around around;
+   /** For the report: how many pieces belong there, and how many of them are missing or outdated. */
+   private volatile int ready, unready;
+   /** When a chunk that changed was read last. */
+   private final Map<Long, Long> readAt = new HashMap<>();
    /** The entity whose eyes this game looks through, and where the camera is. */
    private volatile int viewer;
    private volatile long camera;
@@ -76,6 +88,15 @@ public final class ReplayLand {
    }
 
    /** Once in each frame. */
+   @Nullable Around around() {
+      return this.around;
+   }
+
+   void tell(int ready, int unready) {
+      this.ready = ready;
+      this.unready = unready;
+   }
+
    void update(int viewer, int chunkX, int chunkZ, int viewDistance) {
       this.seen = viewDistance;
       this.viewer = viewer;
@@ -118,7 +139,8 @@ public final class ReplayLand {
          }
 
          // Taken away first: what changes while it is read counts as a new change.
-         if (now - entry.getValue() >= MILLIS_BETWEEN_READS && this.changed.remove(entry.getKey(), entry.getValue())) {
+         if (now - entry.getValue() >= MILLIS_TO_SETTLE && now - this.readAt.getOrDefault(entry.getKey(), 0L) >= MILLIS_BETWEEN_READS && this.changed.remove(entry.getKey(), entry.getValue())) {
+            this.readAt.put(entry.getKey(), now);
             this.read(entry.getKey());
             this.changes++;
          }
@@ -165,6 +187,7 @@ public final class ReplayLand {
             this.letGo();
             this.kept = at;
             this.keptRadius = radius;
+            this.around = new Around(at.x(), at.z(), radius);
          }
       }
    }
@@ -201,8 +224,8 @@ public final class ReplayLand {
             close += distance(this.kept, this.all.getLong(i)) <= 8 ? 1 : 0;
          }
 
-         Uranium.LOGGER.info("Distant land follows this replay: {} chunks loaded, {} not read yet, {} times one that had changed, {} waiting; the recorder is {}, {} of the 289 closest to it are loaded; light above the ground there is {} of 15", this.all.size(),
-            this.fresh.size(), this.changes, this.changed.size(), this.kept == null ? "not found" : distance(this.kept, this.camera) + " chunks away from the camera", close, this.light());
+         Uranium.LOGGER.info("Distant land follows this replay: {} chunks loaded, {} not read yet, {} times one that had changed, {} waiting; the recorder is {}, {} of the 289 closest to it are loaded; light above the ground there is {} of 15; of {} pieces around it at all levels, {} aren't ready", this.all.size(),
+            this.fresh.size(), this.changes, this.changed.size(), this.kept == null ? "not found" : distance(this.kept, this.camera) + " chunks away from the camera", close, this.light(), this.ready, this.unready);
       }
    }
 

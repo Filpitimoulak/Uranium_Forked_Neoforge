@@ -1420,10 +1420,19 @@ public final class DistantLand {
             choice.late = this.late;
             choice.hopeless = this.hopeless.clone();
             choice.mostLists = this.mostLists;
+            if (this.replay != null) {
+               choice.around = this.replay.around();
+               // What nobody sees must not make the land in the picture coarser.
+               choice.hasRoom = this.memory.usedMegabytes() < this.memory.budgetMegabytes() * 0.6;
+            }
+
             this.choice = choice;
             this.choosing = this.chooser.submit(() -> {
                this.markOld(pieces);
                choice.make();
+               if (this.replay != null) {
+                  this.replay.tell(choice.ready, choice.unready);
+               }
             });
          }
       }
