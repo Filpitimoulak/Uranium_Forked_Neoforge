@@ -32,11 +32,7 @@ abstract class LevelChunkMixin implements ChunkStamp {
 
    @Inject(method = "replaceWithPacketData", at = @At("HEAD"))
    private void uranium$allChanges(CallbackInfo ci) {
-      if (this.level instanceof ClientLevel) {
-         this.uranium$change();
-      } else {
-         ReplayLand.reset((LevelChunk)(Object)this);
-      }
+      this.uranium$change();
    }
 
    /** No stamp for the server's chunks: other threads change those, and nobody asks for theirs. Only distant land of a replay follows them. */

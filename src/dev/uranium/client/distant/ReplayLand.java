@@ -44,8 +44,8 @@ public final class ReplayLand {
    private static final int LOOKS_BETWEEN_REPORTS = 40;
    /** After a jump in time every chunk may have changed at once. */
    private static final int MANY = 32;
-   /** In ticks. Much more than passes between two steps, also when a replay runs fast. */
-   private static final long LEAP = 100L;
+   /** In ticks. Two steps are one or two apart. */
+   private static final long LEAP = 10L;
    private static final long AFTER_BACK = 500L;
    private static final long LONGEST_JUMP = 2000L;
    private static final long AFTER_JUMP = 2500L;
@@ -85,8 +85,6 @@ public final class ReplayLand {
    private int replaced;
    private long time;
    private boolean hasTime;
-   /** All blocks of a chunk that was read before were put in again. */
-   private volatile boolean wasReset;
    private boolean isBack;
    private String reason = "";
    private boolean isAllRead;
@@ -108,16 +106,6 @@ public final class ReplayLand {
    }
 
    /** From every chunk of a server, so it has to be quick while no replay is shown. */
-   /** All blocks of a chunk were put in again. */
-   public static void reset(LevelChunk chunk) {
-      ReplayLand land = current;
-      if (land != null && chunk.getLevel() == land.level && land.level.getServer().isSameThread() && land.read.get(chunk.getPos().pack()) == chunk) {
-         land.wasReset = true;
-      }
-
-      change(chunk);
-   }
-
    public static void change(LevelChunk chunk) {
       ReplayLand land = current;
       if (land != null && chunk.getLevel() == land.level) {
@@ -275,8 +263,7 @@ public final class ReplayLand {
    }
 
    /**
-    * Going back in time, the blocks of a whole chunk are put in again, or it is another chunk, and the time of the level goes back. A leap forward is no harm: what is shown until the new land is there is only
-    * too old.
+    * Only the time of the level tells a jump. Blocks of whole chunks are also put in again while the recorder just walks on. A leap ahead is no harm: what is shown until the new land is there is only too old.
     */
    private void watchJump(long now) {
       long time = this.level.getGameTime();
@@ -284,7 +271,6 @@ public final class ReplayLand {
       this.time = time;
       this.hasTime = true;
       if (!this.caughtUp) {
-         this.wasReset = false;
          return;
       }
 
@@ -299,13 +285,10 @@ public final class ReplayLand {
             this.jumps += this.isBack ? 1 : 0;
             this.jumping = false;
          }
-      } else if (leap < 0L || this.wasReset || this.replaced > 0 || leap > LEAP || this.changed.size() >= MANY) {
-         // Two steps are one or two ticks apart.
-         boolean isAhead = leap > 10L;
+      } else if (leap < 0L || leap > LEAP) {
          this.jumpedAt = now;
-         this.isBack = !isAhead;
-         this.reason = leap + " ticks, " + this.changed.size() + " chunks changed, " + this.replaced + " replaced" + (this.wasReset ? ", some put in again" : "");
-         this.wasReset = false;
+         this.isBack = leap < 0L;
+         this.reason = leap + " ticks, " + this.changed.size() + " chunks changed, " + this.replaced + " replaced";
          this.jumping = true;
          this.look();
       }
