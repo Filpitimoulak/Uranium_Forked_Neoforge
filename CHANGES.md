@@ -17,6 +17,7 @@ Changed by the owner of this repository with an AI agent, on 2 January 2027.
 5. `client/distant/ReplayLand.java` keeps distant land as it is at that moment of the replay, also when the camera is far away from the
    player who recorded. The server of the replay runs inside the game and has the recorded chunks. A chunk in which a block changes is
    read again after half a second, and all others are looked through again and again, because of jumps in time.
+   The chunks around the recorded player are kept loaded, wherever the camera is.
 
 ## What it can't do
 

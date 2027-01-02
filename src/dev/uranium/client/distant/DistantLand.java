@@ -644,7 +644,7 @@ public final class DistantLand {
       }
 
       if (this.replay != null) {
-         this.replay.update();
+         this.replay.update(Minecraft.getInstance().player == null ? -1 : Minecraft.getInstance().player.getId(), chunkX, chunkZ);
       }
 
       BlendedLand.follow();

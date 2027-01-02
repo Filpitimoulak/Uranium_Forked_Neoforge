@@ -5,11 +5,15 @@ import dev.uranium.distant.KnownLand;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.util.Util;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.jspecify.annotations.Nullable;
@@ -27,7 +31,9 @@ public final class ReplayLand {
    private static final long NANOS_PER_STEP = 2_000_000L;
    /** While there are chunks that were never read, as after the start and after a jump. */
    private static final long NANOS_FOR_FRESH = 8_000_000L;
-   private static final int LOOKS_BEFORE_REPORT = 10;
+   private static final int LOOKS_BETWEEN_REPORTS = 10;
+   /** After a jump in time every chunk may have changed at once. */
+   private static final int MANY = 32;
    private static volatile @Nullable ReplayLand current;
    private final ServerLevel level;
    private final KnownLand known;
@@ -35,6 +41,9 @@ public final class ReplayLand {
    private final Map<Long, Long> changed = new ConcurrentHashMap<>();
    private final AtomicBoolean waiting = new AtomicBoolean();
    private volatile boolean closed;
+   /** The entity whose eyes this game looks through, and where the camera is. */
+   private volatile int viewer;
+   private volatile long camera;
    private long lastStep;
    // From here on only for the server's thread.
    private final LongOpenHashSet read = new LongOpenHashSet();
@@ -44,6 +53,10 @@ public final class ReplayLand {
    private int next;
    private int looks;
    private int changes;
+   private @Nullable UUID recorder;
+   /** Where the chunks around the player who recorded are kept loaded. */
+   private @Nullable ChunkPos kept;
+   private int keptRadius;
 
    ReplayLand(ServerLevel level, KnownLand known) {
       this.level = level;
@@ -60,7 +73,9 @@ public final class ReplayLand {
    }
 
    /** Once in each frame. */
-   void update() {
+   void update(int viewer, int chunkX, int chunkZ) {
+      this.viewer = viewer;
+      this.camera = ChunkPos.pack(chunkX, chunkZ);
       long now = Util.getMillis();
       if (now - this.lastStep >= MILLIS_BETWEEN_STEPS && this.waiting.compareAndSet(false, true)) {
          this.lastStep = now;
@@ -70,7 +85,9 @@ public final class ReplayLand {
 
    private void step() {
       try {
-         if (!this.closed) {
+         if (this.closed) {
+            this.letGo();
+         } else {
             this.work();
          }
       } catch (RuntimeException e) {
@@ -89,7 +106,7 @@ public final class ReplayLand {
          this.look();
       }
 
-      long end = start + (this.fresh.isEmpty() ? NANOS_PER_STEP : NANOS_FOR_FRESH);
+      long end = start + (this.fresh.isEmpty() && this.changed.size() < MANY ? NANOS_PER_STEP : NANOS_FOR_FRESH);
 
       for (Map.Entry<Long, Long> entry : this.changed.entrySet()) {
          if (System.nanoTime() >= end) {
@@ -114,7 +131,54 @@ public final class ReplayLand {
       }
    }
 
+   /**
+    * The server of a replay only needs chunks where somebody looks. Blocks that change in a chunk that isn't loaded would never be seen here, so those around the player who recorded stay loaded, wherever the
+    * camera is.
+    */
+   private void keepLoaded() {
+      Player player = null;
+
+      for (Entity entity : this.level.getAllEntities()) {
+         if (entity instanceof Player other && other.getId() != this.viewer) {
+            if (other.getUUID().equals(this.recorder)) {
+               player = other;
+               break;
+            }
+
+            // A replay begins where its recorder stands. Others who were recorded may be anywhere around.
+            if (player == null || distance(other.chunkPosition(), this.camera) < distance(player.chunkPosition(), this.camera)) {
+               player = other;
+            }
+         }
+      }
+
+      if (player != null) {
+         this.recorder = player.getUUID();
+         ChunkPos at = player.chunkPosition();
+         int radius = Math.min(33, this.level.getServer().getPlayerList().getViewDistance() + 1);
+         if (!at.equals(this.kept) || radius != this.keptRadius) {
+            this.level.getChunkSource().addTicketWithRadius(TicketType.PLAYER_LOADING, at, radius);
+            this.letGo();
+            this.kept = at;
+            this.keptRadius = radius;
+         }
+      }
+   }
+
+   private void letGo() {
+      if (this.kept != null) {
+         ChunkPos at = this.kept;
+         this.kept = null;
+         this.level.getChunkSource().removeTicketWithRadius(TicketType.PLAYER_LOADING, at, this.keptRadius);
+      }
+   }
+
+   private static int distance(ChunkPos one, long other) {
+      return Math.max(Math.abs(one.x() - ChunkPos.getX(other)), Math.abs(one.z() - ChunkPos.getZ(other)));
+   }
+
    private void look() {
+      this.keepLoaded();
       this.all.clear();
       this.fresh.clear();
       this.level.getChunkSource().chunkMap.forEachReadyToSendChunk(chunk -> this.all.add(chunk.getPos().pack()));
@@ -126,8 +190,15 @@ public final class ReplayLand {
          }
       }
 
-      if (++this.looks == LOOKS_BEFORE_REPORT) {
-         Uranium.LOGGER.info("Distant land follows this replay: its server has {} chunks, {} of them were read, {} times one that had changed", this.all.size(), this.read.size(), this.changes);
+      if (++this.looks % LOOKS_BETWEEN_REPORTS == 0) {
+         int close = 0;
+
+         for (int i = 0; this.kept != null && i < this.all.size(); i++) {
+            close += distance(this.kept, this.all.getLong(i)) <= 8 ? 1 : 0;
+         }
+
+         Uranium.LOGGER.info("Distant land follows this replay: {} chunks loaded, {} not read yet, {} times one that had changed, {} waiting; the recorder is {}, {} of the 289 closest to it are loaded", this.all.size(),
+            this.fresh.size(), this.changes, this.changed.size(), this.kept == null ? "not found" : distance(this.kept, this.camera) + " chunks away from the camera", close);
       }
    }
 
@@ -141,9 +212,15 @@ public final class ReplayLand {
    }
 
    void close() {
+      if (this.closed) {
+         return;
+      }
+
       this.closed = true;
       if (current == this) {
          current = null;
       }
+
+      this.level.getServer().execute(this::step);
    }
 }
