@@ -50,16 +50,18 @@ public abstract class MadeWorld implements WorldGenLevel {
    static final BlockState AIR = Blocks.AIR.defaultBlockState();
    static final BlockState WATER = Blocks.WATER.defaultBlockState();
    final ServerLevel level;
+   private final LandOrigin origin;
    private static final Identifier RANDOM = Identifier.withDefaultNamespace("worldgen_region_random");
    private RandomSource random = RandomSource.create(0L);
 
-   MadeWorld(ServerLevel level) {
-      this.level = level;
+   MadeWorld(LandOrigin origin) {
+      this.level = origin.level();
+      this.origin = origin;
    }
 
    /** As in WorldGenRegion: what asks the world itself for a number, such as the carpet of pale gardens, gets those of this chunk, whatever grew before. */
    final void startRandom(int blockX, int blockZ) {
-      this.random = this.level.getChunkSource().randomState().getOrCreateRandomFactory(RANDOM).at(blockX, 0, blockZ);
+      this.random = this.origin.random().getOrCreateRandomFactory(RANDOM).at(blockX, 0, blockZ);
    }
 
    @Override
@@ -98,12 +100,12 @@ public abstract class MadeWorld implements WorldGenLevel {
 
    @Override
    public long getSeed() {
-      return this.level.getSeed();
+      return this.origin.seed();
    }
 
    @Override
    public int getSeaLevel() {
-      return this.level.getSeaLevel();
+      return this.origin.generator().getSeaLevel();
    }
 
    @Override

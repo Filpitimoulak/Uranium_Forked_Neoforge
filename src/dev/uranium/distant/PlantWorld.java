@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeManager;
@@ -110,17 +109,17 @@ public final class PlantWorld extends MadeWorld {
    /** What grows right now, so that another thread can tell what this one hangs in. */
    private volatile @Nullable PlacedFeature growing;
 
-   PlantWorld(ServerLevel level) {
-      super(level);
-      this.chunk = new MadeWorld.NoChunk(level);
-      NoiseBiomeResolver deep = level.getChunkSource().getGenerator().getBiomeSource().createUncachedResolver(level.getChunkSource().randomState());
+   PlantWorld(LandOrigin origin) {
+      super(origin);
+      this.chunk = new MadeWorld.NoChunk(origin.level());
+      NoiseBiomeResolver deep = origin.generator().getBiomeSource().createUncachedResolver(origin.random());
       this.zoom = new BiomeManager((x, y, z) -> {
          int column = this.column(x << 2, z << 2);
          // Beyond the edge the land goes on as it ends, which another list knows better.
          this.isKeeping &= (x << 2) >= this.minX && (z << 2) >= this.minZ && (x << 2) < this.minX + this.size && (z << 2) < this.minZ + this.size;
          // Lumps of dirt far below ask for the biome of the cave they are in.
          return this.inOrder && (y << 2) + 16 < this.ground[column] ? deep.getNoiseBiome(x, y, z) : this.biomes[column];
-      }, BiomeManager.obfuscateSeed(level.getSeed()));
+      }, BiomeManager.obfuscateSeed(origin.seed()));
       Arrays.fill(this.lowest, (short)32767);
       Arrays.fill(this.highest, (short)-32768);
       Arrays.fill(this.solid, (short)-32768);

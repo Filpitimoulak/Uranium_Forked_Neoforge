@@ -54,6 +54,7 @@ public final class LandBuildings {
    /** In the End buildings are few and stand high, and from the middle the outer islands are too far away for finer levels. */
    private static final boolean CITIES = UraniumMixinPlugin.states().isOn("distant.end_cities");
    private final ServerLevel level;
+   private final LandOrigin origin;
    /** The game's own End. Its buildings go one level further, and come with the land at once instead of once all land is there. */
    private final boolean isEnd;
    private final NoiseBasedChunkGenerator generator;
@@ -76,13 +77,15 @@ public final class LandBuildings {
    private @Nullable LandSource source;
    private final Set<String> complained = ConcurrentHashMap.newKeySet();
 
-   public LandBuildings(ServerLevel level, NoiseBasedChunkGenerator generator) {
+   public LandBuildings(LandOrigin origin) {
+      ServerLevel level = origin.level();
       this.level = level;
-      this.isEnd = CITIES && level.dimension() == Level.END && OuterIslands.isGames(generator);
-      this.generator = generator;
-      this.ground = new QuickGround(generator, level.getChunkSource().randomState());
-      this.state = level.getChunkSource().getGeneratorState();
-      if (level.structureManager().shouldGenerateStructures()) {
+      this.origin = origin;
+      this.generator = origin.generator();
+      this.isEnd = CITIES && origin.dimension() == Level.END && OuterIslands.isGames(this.generator);
+      this.ground = new QuickGround(this.generator, origin.random());
+      this.state = origin.structures();
+      if (origin.hasStructures()) {
          int index = 0;
          int buried = 0;
 
@@ -194,7 +197,7 @@ public final class LandBuildings {
          chunk,
          this.level,
          this.level.getServer().getStructureTemplateManager(),
-         this.level.dimension(),
+         this.origin.dimension(),
          this.state.randomState().createClimateSampler(SamplerContext.builder().enableCaches().build())
       );
    }
@@ -479,7 +482,7 @@ public final class LandBuildings {
       long begin = System.nanoTime();
       // Pieces of the known one may already have settled on the rough ground of an early piece of land.
       StructureStart start = this.again(known);
-      BuildingWorld world = new BuildingWorld(this.level, this.source);
+      BuildingWorld world = new BuildingWorld(this.origin, this.source);
       BoundingBox all = start.getBoundingBox();
       List<ChunkPos> chunks = new ArrayList<>();
       chunks.add(start.getChunkPos());
@@ -504,7 +507,7 @@ public final class LandBuildings {
       for (ChunkPos chunk : chunks) {
          BoundingBox area = this.area(chunk);
          if (all.intersects(area)) {
-            long seed = random.setDecorationSeed(this.level.getSeed(), chunk.getMinBlockX(), chunk.getMinBlockZ());
+            long seed = random.setDecorationSeed(this.origin.seed(), chunk.getMinBlockX(), chunk.getMinBlockZ());
             random.setFeatureSeed(seed, index, Decoration.SURFACE_STRUCTURES.ordinal());
             world.startChunk(chunk);
             start.placeInChunk(world, this.level.structureManager(), this.generator, random, area, chunk);
@@ -562,7 +565,7 @@ public final class LandBuildings {
             for (int z = 0; z < size; z += 16) {
                ChunkPos chunk = new ChunkPos(world.minX() + x >> 4, world.minZ() + z >> 4);
                BoundingBox area = this.area(chunk);
-               long seed = random.setDecorationSeed(this.level.getSeed(), chunk.getMinBlockX(), chunk.getMinBlockZ());
+               long seed = random.setDecorationSeed(this.origin.seed(), chunk.getMinBlockX(), chunk.getMinBlockZ());
 
                for (LandBuildings.Kind kind : this.kinds) {
                   boolean first = true;

@@ -23,6 +23,11 @@ final class LandFolders {
       return gameDirectory.resolve("uranium/land").resolve("server/" + plain(address)).resolve(plain(dimensionId));
    }
 
+   /** Has a folder for each address, and in it one for each dimension. */
+   static Path servers(Path gameDirectory) {
+      return gameDirectory.resolve(LAND_DIR).resolve("server");
+   }
+
    static Path worldDimension(Path gameDirectory, String worldName, long obfuscatedSeed, String dimensionId) {
       return gameDirectory.resolve("uranium/land").resolve("world/" + plain(worldName) + "-" + Long.toHexString(obfuscatedSeed)).resolve(plain(dimensionId));
    }

@@ -49,6 +49,8 @@ public final class KnownLand implements AutoCloseable {
    private final HolderGetter<Biome> biomes;
    /** Chorus plants of explored land are only shown in the game's own End. Any other one, and any server's, looks as before there were any. */
    private final boolean chorus;
+   /** In a replay: what it shows is older than what is in the files, so it stays in memory. */
+   private final boolean onlyReads;
    private final Long2ObjectLinkedOpenHashMap<Surface> squares = new Long2ObjectLinkedOpenHashMap();
    /** Of pieces of level 0 to 2, see SeenCrowns. Taken away when the square or one beside it changes. */
    private final Long2ObjectLinkedOpenHashMap<SeenCrowns.Ends> crownEnds = new Long2ObjectLinkedOpenHashMap();
@@ -71,11 +73,12 @@ public final class KnownLand implements AutoCloseable {
    private boolean taken;
 
    public KnownLand(Path folder, boolean several, RegionStorageInfo info, HolderGetter<Biome> biomes) {
-      this(folder, several, info, biomes, false);
+      this(folder, several, info, biomes, false, false);
    }
 
-   public KnownLand(Path folder, boolean several, RegionStorageInfo info, HolderGetter<Biome> biomes, boolean chorus) {
+   public KnownLand(Path folder, boolean several, RegionStorageInfo info, HolderGetter<Biome> biomes, boolean chorus, boolean onlyReads) {
       this.chorus = chorus;
+      this.onlyReads = onlyReads;
       this.biomes = biomes;
       this.folder = folder;
       this.info = info;
@@ -644,7 +647,7 @@ public final class KnownLand implements AutoCloseable {
 
    private @Nullable CompoundTag bytes(long key) {
       Surface square = (Surface)this.squares.get(key);
-      if (square != null && !this.taken) {
+      if (square != null && !this.taken && !this.onlyReads) {
          try {
             return SurfaceFile.write(square);
          } catch (RuntimeException e) {

@@ -14,6 +14,7 @@ import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import dev.uranium.Uranium;
+import dev.uranium.client.compat.Flashback;
 import dev.uranium.client.developer.Testing;
 import dev.uranium.client.sky.Fog;
 import dev.uranium.client.sky.SkyBehindLand;
@@ -255,7 +256,8 @@ public final class DistantLand {
       this.palette = new BlockPalette(this.paints);
       this.palette.warmCommon();
       this.workers = new LandWorkers(seed == null ? null : seed.source(), seed == null ? null : seed.plants(), known, this.palette, THREADS);
-      this.store = seed == null ? null : PieceStore.open(folder, seed.level(), known, this.paints);
+      // Pieces from a replay have its builds, and not those that are in the world now.
+      this.store = seed == null || seed.origin().isForeign() ? null : PieceStore.open(folder, seed.level(), known, this.paints);
       this.workers.useStore(this.store);
       this.programs = seed == null ? null : seed.programs();
       this.gpuCuller = DistantGpuCuller.tryCreate();
@@ -293,6 +295,10 @@ public final class DistantLand {
          }
 
          if (current == null) {
+            if (isSearching(minecraft, level, camera)) {
+               return;
+            }
+
             current = open(minecraft, level, models);
             if (current == null) {
                withoutLand = level;
@@ -305,7 +311,7 @@ public final class DistantLand {
    }
 
    public static void expect(ServerLevel level) {
-      if (on && !needsVulkan() && USE_SEED && hasLand(level.dimensionType())) {
+      if (on && !needsVulkan() && USE_SEED && hasLand(level.dimensionType()) && !(level.getServer() instanceof IntegratedServer server && Flashback.isReplay(server))) {
          LandSeed.expect(level);
       }
    }
@@ -324,7 +330,7 @@ public final class DistantLand {
    private static boolean isComing() {
       Minecraft minecraft = Minecraft.getInstance();
       IntegratedServer server = minecraft.getSingleplayerServer();
-      if (!isAvailable() || !on || broken || !USE_SEED || server == null || server.isPublished()) {
+      if (!isAvailable() || !on || broken || !USE_SEED || server == null || server.isPublished() || Flashback.isReplay(server)) {
          return false;
       }
 
@@ -357,11 +363,12 @@ public final class DistantLand {
       if (minecraft.level == null) {
          awaited = false;
          WAIT.reset();
+         RecordedWorld.forget();
       }
 
       if ((current != null || withoutLand != null) && minecraft.level == null) {
          close();
-      } else if (current != null && minecraft.isPaused() && !awaited) {
+      } else if (current != null && isPaused(minecraft)) {
          current.workers.hurry(false);
          current.workers.allow(0);
       }
@@ -379,7 +386,7 @@ public final class DistantLand {
          } else {
             if (seed != null && seed.start() != null && early == null && current == null && on && !broken) {
                ServerLevel level = seed.level();
-               KnownLand known = known(minecraft, level.dimension(), level, level.registryAccess());
+               KnownLand known = known(minecraft, level.dimension(), level, level.registryAccess(), null);
                early = new DistantLand(LandSeed.find(level), known, minecraft.getModelManager().getBlockStateModelSet(), folder(minecraft, level.dimension(), level));
             }
 
@@ -390,11 +397,31 @@ public final class DistantLand {
       }
    }
 
-   private static KnownLand known(Minecraft minecraft, ResourceKey<Level> dimension, @Nullable ServerLevel real, RegistryAccess registries) {
+   private static KnownLand known(Minecraft minecraft, ResourceKey<Level> dimension, @Nullable ServerLevel real, RegistryAccess registries, RecordedWorld.@Nullable Found recorded) {
+      if (recorded != null) {
+         return new KnownLand(
+            recorded.folder(), false, new RegionStorageInfo("uranium", dimension, "land"), registries.lookupOrThrow(Registries.BIOME),
+            recorded.origin() != null && LandPlants.hasChorus(recorded.origin().generator()), true
+         );
+      }
+
       return new KnownLand(
          folder(minecraft, dimension, real), real == null, new RegionStorageInfo("uranium", dimension, "land"), registries.lookupOrThrow(Registries.BIOME),
-         real != null && LandPlants.hasChorus(real.getChunkSource().getGenerator())
+         real != null && LandPlants.hasChorus(real.getChunkSource().getGenerator()), false
       );
+   }
+
+   /** In a replay land goes on: cameras are set up while it stands still. */
+   private static boolean isPaused(Minecraft minecraft) {
+      return minecraft.isPaused() && !awaited && !Flashback.isReplay(minecraft.getSingleplayerServer());
+   }
+
+   /** Whether a replay is shown and nobody knows yet which world it was recorded in. Takes as long as its first chunks. */
+   private static boolean isSearching(Minecraft minecraft, ClientLevel level, CameraRenderState camera) {
+      IntegratedServer server = minecraft.getSingleplayerServer();
+      return Flashback.isReplay(server) && hasLand(level.dimensionType())
+         && !RecordedWorld.of(server, level.dimension())
+            .isDecided(minecraft, level, server.getLevel(level.dimension()), SectionPos.blockToSectionCoord(camera.pos.x), SectionPos.blockToSectionCoord(camera.pos.z));
    }
 
    private static boolean hasLand(DimensionType type) {
@@ -420,9 +447,16 @@ public final class DistantLand {
          }
 
          if (land == null) {
-            land = new DistantLand(
-               USE_SEED && real != null ? LandSeed.find(real) : null, known(minecraft, level.dimension(), real, level.registryAccess()), models, folder(minecraft, level.dimension(), real)
-            );
+            boolean isReplay = Flashback.isReplay(server);
+            RecordedWorld.Found recorded = isReplay ? RecordedWorld.of(server, level.dimension()).found() : null;
+            LandSeed seed;
+            if (isReplay) {
+               seed = USE_SEED && recorded != null && recorded.origin() != null ? LandSeed.of(recorded.origin(), null) : null;
+            } else {
+               seed = USE_SEED && real != null ? LandSeed.find(real) : null;
+            }
+
+            land = new DistantLand(seed, known(minecraft, level.dimension(), real, level.registryAccess(), recorded), models, folder(minecraft, level.dimension(), real));
             // Without the seed only the dimension says that there is no floor.
             if (land.seed == null) {
                land.workers.setOpen(Islands.isOpen(level.dimension()));
@@ -580,7 +614,7 @@ public final class DistantLand {
    }
 
    private void frame(@Nullable ViewArea area, ObjectArrayList<RenderSection> visible, CameraRenderState camera, int viewDistance) {
-      boolean paused = Minecraft.getInstance().isPaused() && !awaited;
+      boolean paused = isPaused(Minecraft.getInstance());
       Runtime runtime = Runtime.getRuntime();
       long maxHeap = runtime.maxMemory();
       long usedHeap = LandHeap.used();
@@ -751,10 +785,10 @@ public final class DistantLand {
       return Math.max(1, processors / 2 - 2);
    }
 
-   /** Only for the game's own server: chunks of another one aren't made on this processor. */
+   /** Only for the game's own server: chunks of another one aren't made on this processor, and a replay has them already. */
    private boolean givesWay(GivingWay.Rule rule) {
       Minecraft game = Minecraft.getInstance();
-      if (game.getSingleplayerServer() == null) {
+      if (game.getSingleplayerServer() == null || Flashback.isReplay(game.getSingleplayerServer())) {
          return false;
       }
 

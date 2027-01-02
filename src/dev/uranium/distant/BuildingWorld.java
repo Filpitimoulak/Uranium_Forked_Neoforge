@@ -42,11 +42,11 @@ final class BuildingWorld extends MadeWorld {
    private @Nullable ChunkPos turn;
    private BuildingWorld.@Nullable Ground last;
 
-   BuildingWorld(ServerLevel level, LandSource source) {
-      super(level);
+   BuildingWorld(LandOrigin origin, LandSource source) {
+      super(origin);
       this.source = source;
-      this.zoom = new BiomeManager((x, y, z) -> this.ground(x << 2, z << 2).biome(x << 2, z << 2), BiomeManager.obfuscateSeed(level.getSeed()));
-      this.chunk = new BuildingWorld.UnfinishedChunk(level, this.unfinished);
+      this.zoom = new BiomeManager((x, y, z) -> this.ground(x << 2, z << 2).biome(x << 2, z << 2), BiomeManager.obfuscateSeed(origin.seed()));
+      this.chunk = new BuildingWorld.UnfinishedChunk(origin.level(), this.unfinished);
    }
 
    int grounds() {

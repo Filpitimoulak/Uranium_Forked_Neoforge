@@ -81,6 +81,7 @@ public final class LandPlants {
    /** Tall grass and sunflowers have two blocks. What is higher, such as bamboo or vines at a tree, isn't a small plant. */
    private static final int TALLEST_SMALL = 2;
    private final ServerLevel level;
+   private final LandOrigin origin;
    private final ChunkGenerator generator;
    private final int sea;
    /** Ends of data packs and mods stay as they were, also without the plants of the End. */
@@ -113,14 +114,16 @@ public final class LandPlants {
    private final Set<PlacedFeature> stuck = ConcurrentHashMap.newKeySet();
    private final Map<BlockState, LandPlants.Form> forms = new ConcurrentHashMap<>();
 
-   public LandPlants(ServerLevel level, ChunkGenerator generator, LandBuildings buildings) {
+   public LandPlants(LandOrigin origin, LandBuildings buildings) {
+      ChunkGenerator generator = origin.generator();
       this.buildings = buildings;
-      this.level = level;
+      this.level = origin.level();
+      this.origin = origin;
       this.generator = generator;
-      this.sea = level.getSeaLevel();
+      this.sea = generator.getSeaLevel();
       this.isGamesEnd = OuterIslands.isGames(generator);
       this.worlds = ThreadLocal.withInitial(() -> {
-         PlantWorld world = new PlantWorld(level);
+         PlantWorld world = new PlantWorld(origin);
          this.worldOf.put(Thread.currentThread(), world);
          return world;
       });
@@ -1040,7 +1043,7 @@ public final class LandPlants {
       if (!here.isEmpty()) {
          FeaturePlacer placer = new FeaturePlacer(world, this.generator);
          BlockPos origin = new BlockPos(world.minX() + chunkX, this.level.getMinY(), world.minZ() + chunkZ);
-         long seed = random.setDecorationSeed(this.level.getSeed(), origin.getX(), origin.getZ());
+         long seed = random.setDecorationSeed(this.origin.seed(), origin.getX(), origin.getZ());
          world.startRandom(origin.getX(), origin.getZ());
 
          for (int i = here.nextSetBit(0); i >= 0; i = here.nextSetBit(i + 1)) {

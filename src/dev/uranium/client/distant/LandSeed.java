@@ -3,6 +3,7 @@ package dev.uranium.client.distant;
 import com.mojang.authlib.GameProfile;
 import dev.uranium.Uranium;
 import dev.uranium.distant.LandBuildings;
+import dev.uranium.distant.LandOrigin;
 import dev.uranium.distant.LandPlants;
 import dev.uranium.distant.LandPrograms;
 import dev.uranium.distant.LandSource;
@@ -22,7 +23,7 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-record LandSeed(ServerLevel level, LandSeed.@Nullable Start start, LandSource source, LandPlants plants, CompletableFuture<@Nullable LandPrograms> programs) {
+record LandSeed(LandOrigin origin, LandSeed.@Nullable Start start, LandSource source, LandPlants plants, CompletableFuture<@Nullable LandPrograms> programs) {
    private static final boolean USE_CARD = !"false".equals(System.getProperty("uranium.distant.card"));
    private static volatile @Nullable LandSeed next;
    /** The world that the log was last told about, a world is asked for more than once. */
@@ -43,36 +44,43 @@ record LandSeed(ServerLevel level, LandSeed.@Nullable Start start, LandSource so
    static @Nullable LandSeed find(ServerLevel level) {
       LandSeed seed = next;
       next = null;
-      return seed != null && seed.level == level ? seed : of(level, null);
+      return seed != null && seed.level() == level ? seed : of(level, null);
    }
 
    private static @Nullable LandSeed of(ServerLevel level, LandSeed.@Nullable Start start) {
-      if (level.getChunkSource().getGenerator() instanceof NoiseBasedChunkGenerator generator) {
-         String mod = SlowGround.of(generator.generatorSettings().value().noiseRouter());
-         if (mod != null) {
-            if (told.get() != level) {
-               told = new WeakReference<>(level);
-               Uranium.LOGGER.info(
-                  "Distant land stays out of this world: {} works out its ground in whole tiles, which would take far too long. Only land you have already seen is shown.",
-                  mod
-               );
-            }
+      return level.getChunkSource().getGenerator() instanceof NoiseBasedChunkGenerator generator ? of(LandOrigin.of(level, generator), start) : null;
+   }
 
-            return null;
+   ServerLevel level() {
+      return this.origin.level();
+   }
+
+   /** Null if its ground can't be worked out fast enough. */
+   static @Nullable LandSeed of(LandOrigin origin, LandSeed.@Nullable Start start) {
+      ServerLevel level = origin.level();
+      NoiseBasedChunkGenerator generator = origin.generator();
+      String mod = SlowGround.of(generator.generatorSettings().value().noiseRouter());
+      if (mod != null) {
+         if (told.get() != level) {
+            told = new WeakReference<>(level);
+            Uranium.LOGGER.info(
+               "Distant land stays out of this world: {} works out its ground in whole tiles, which would take far too long. Only land you have already seen is shown.",
+               mod
+            );
          }
 
-         LandBuildings var5 = new LandBuildings(level, generator);
-         LandSource source = new LandSource(level.getChunkSource().randomState(), generator.generatorSettings().value(), generator.getBiomeSource(), var5);
-         return new LandSeed(
-            level,
-            start,
-            source,
-            new LandPlants(level, generator, var5),
-            USE_CARD ? CompletableFuture.supplyAsync(source::programs, Util.backgroundExecutor()) : CompletableFuture.completedFuture(null)
-         );
-      } else {
          return null;
       }
+
+      LandBuildings var5 = new LandBuildings(origin);
+      LandSource source = new LandSource(origin.random(), generator.generatorSettings().value(), generator.getBiomeSource(), var5);
+      return new LandSeed(
+         origin,
+         start,
+         source,
+         new LandPlants(origin, var5),
+         USE_CARD ? CompletableFuture.supplyAsync(source::programs, Util.backgroundExecutor()) : CompletableFuture.completedFuture(null)
+      );
    }
 
    record Start(Vec3 eyes, float yaw, float pitch) {
