@@ -92,7 +92,9 @@ already started and ran without an error. That is the argument for checking mech
   files, a start that compared them with freshly made land found 27049 pieces the same and none different, and the two starts after
   that had all distant land after 14 seconds where it took 49 before. A dedicated server starts. No new error in the log, and not slower
   than the version before (the update itself makes the land of High a little coarser, so the two are not the same work).
+  By hand in the menu: the Saved Land slider, its tip, and that its value is kept; the new tip of High. The hint about ZGC
+  stays away in a game that already runs with ZGC, as it should.
 
-Not tested: the new menu entries of 0.1.2+test19 (Saved Land, the hint about ZGC, the notes about Vulkan) by hand, the fix for Radeon RX 400 and 500 cards of hotfix1, for lack of such a card (on another card it stays off, as it should),
+Not tested: the notes about Vulkan of 0.1.2+test19 (they show with OpenGL only), the fix for Radeon RX 400 and 500 cards of hotfix1, for lack of such a card (on another card it stays off, as it should),
 the module `entities.kept_states` switched on (it is off by default, as in the original), and a world with a mod that has its
 own air block.
