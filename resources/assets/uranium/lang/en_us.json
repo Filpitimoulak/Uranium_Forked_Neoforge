@@ -159,6 +159,8 @@
 	"uranium.quality.blended.tip": "The colors of water, grass and leaves flow into each other where two biomes meet in distant land. Follows Biome Blend.",
 	"uranium.quality.soft": "Soft Changes",
 	"uranium.quality.soft.tip": "Distant land that gets finer, and new chunks in front of it, appear softly instead of from one picture to the next. Chunks take as long as Chunk Fade says.",
+	"uranium.quality.replay_jumps": "Instant Replay Jumps",
+	"uranium.quality.replay_jumps.tip": "In Flashback replays, distant land of moments you have already seen comes back at once when you jump on the timeline. Needs up to 256 MB more memory.",
 	"uranium.quality.night_lights": "Night Lights",
 	"uranium.quality.night_lights.tip": "At night, the torches, lanterns and windows of distant buildings shine. Each is a real place.",
 	"uranium.quality.shading": "Distant Shading",

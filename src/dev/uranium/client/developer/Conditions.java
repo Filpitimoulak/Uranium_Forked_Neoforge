@@ -5,6 +5,7 @@ import dev.uranium.client.distant.Detail;
 import dev.uranium.client.distant.DistantLand;
 import dev.uranium.client.distant.Haze;
 import dev.uranium.client.distant.Range;
+import dev.uranium.client.distant.PastLand;
 import dev.uranium.client.distant.SoftChanges;
 import dev.uranium.client.distant.Workload;
 import dev.uranium.client.sky.CloudRange;
@@ -128,6 +129,7 @@ public final class Conditions {
          Setting.of("Distant Shading", Shading.isOn(), Shading.USUALLY_ON),
          Setting.of("Night Lights", Lamps.isOn(), Lamps.USUALLY_ON),
          Setting.of("Soft Changes", SoftChanges.isOn(), SoftChanges.USUALLY_ON),
+         Setting.of("Instant Replay Jumps", PastLand.isOn(), PastLand.USUALLY_ON),
          new Setting("Distant Clouds", CLOUDS[CloudRange.step()], CLOUDS[0])
       );
    }

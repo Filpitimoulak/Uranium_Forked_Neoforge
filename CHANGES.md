@@ -25,6 +25,7 @@ Changed by the owner of this repository with an AI agent, on 2 January 2027.
 10. After a jump in time in a replay, all changed chunks are read before anything is shown, and then the land changes without a fade. Finished land around the recorded player is kept for each moment that was shown, in up to 256 MB of memory (at most a sixteenth of what Java may use), and shown again at once when the land looks like that again. What was never shown has to be made first.
 11. After a jump back in a replay, land that isn't made anew yet would show what comes later. It is taken away at all levels at once and made like land that is missing in the picture, so there can be a gap for a moment.
 12. In a replay, ground that changed stays in memory until the replay is closed. It is never saved, so before, it was read from the files again after a while, as it was at the end of the recording. The test without a game shows that this happened and no longer does.
+13. Keeping the land of other moments (number 10) is a setting now: Instant Replay Jumps, under Advanced in the LOD Settings, off at first. Off, everything else stays as described.
 
 ## What it can't do
 
@@ -42,6 +43,6 @@ of them three minutes in the same replay.
 
 Not tested: servers, the Nether and the End, and exporting a video.
 
-Numbers 5 to 12 are newer than these sessions. Number 5 was only tested without a game: a tower of stone bricks put into a chunk and taken out again
+Numbers 5 to 13 are newer than these sessions. Number 5 was only tested without a game: a tower of stone bricks put into a chunk and taken out again
 changed distant land up to level 4 both times, a chunk without blocks changed nothing, and the files stayed the same.
 Of number 10 it also covers that the same land is recognised. Numbers 6 to 9 and 11 were not covered by it.

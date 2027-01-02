@@ -1020,7 +1020,7 @@ public final class DistantLand {
          }
 
          LandPiece piece = this.piece(finished, first, finished.version());
-         if (this.replay != null && canReturn(finished) && this.replay.isAround(key)) {
+         if (this.replay != null && PastLand.isOn() && canReturn(finished) && this.replay.isAround(key)) {
             Long signature = this.known.signature(key, finished.version());
             if (signature != null) {
                this.past.keep(finished, signature);
@@ -1085,6 +1085,11 @@ public final class DistantLand {
 
    /** In a replay, after a change: where the land looks as it did at an earlier moment, the piece from then is shown again at once. */
    private void showPast() {
+      if (!PastLand.isOn()) {
+         this.past.forget();
+         return;
+      }
+
       long version = this.known.version();
       if (version == this.pastVersion || !this.known.isIdle()) {
          return;

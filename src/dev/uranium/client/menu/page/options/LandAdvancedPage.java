@@ -6,6 +6,7 @@ import dev.uranium.client.distant.Detail;
 import dev.uranium.client.distant.LandShading;
 import dev.uranium.client.distant.NightLights;
 import dev.uranium.client.distant.PieceStore;
+import dev.uranium.client.distant.PastLand;
 import dev.uranium.client.distant.SoftChanges;
 import dev.uranium.client.distant.Workload;
 import dev.uranium.client.menu.page.Make;
@@ -58,6 +59,7 @@ public final class LandAdvancedPage extends SettingsPage {
          this.settings
             .slider("uranium.quality.chunk_fade", this.options.chunkSectionFadeInTime(), Settings.Scale.number(0.0, 2.0, 0.25), LandAdvancedPage::fade)
       );
+      rows.add(toggle("uranium.quality.replay_jumps", PastLand::isOn, PastLand::turn));
    }
 
    /** These two work after a restart. */
