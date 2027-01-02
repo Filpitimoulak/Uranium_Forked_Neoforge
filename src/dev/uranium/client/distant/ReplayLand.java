@@ -300,7 +300,8 @@ public final class ReplayLand {
             this.jumping = false;
          }
       } else if (leap < 0L || this.wasReset || this.replaced > 0 || leap > LEAP || this.changed.size() >= MANY) {
-         boolean isAhead = leap > LEAP;
+         // Two steps are one or two ticks apart.
+         boolean isAhead = leap > 10L;
          this.jumpedAt = now;
          this.isBack = !isAhead;
          this.reason = leap + " ticks, " + this.changed.size() + " chunks changed, " + this.replaced + " replaced" + (this.wasReset ? ", some put in again" : "");

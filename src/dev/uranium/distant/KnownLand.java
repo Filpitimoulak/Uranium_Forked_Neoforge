@@ -1,6 +1,7 @@
 package dev.uranium.distant;
 
 import dev.uranium.Uranium;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.HashCommon;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
@@ -59,6 +60,8 @@ public final class KnownLand implements AutoCloseable {
    /** Of pieces of level 0 to 2, see SeenCrowns. Taken away when the square or one beside it changes. */
    private final Long2ObjectLinkedOpenHashMap<SeenCrowns.Ends> crownEnds = new Long2ObjectLinkedOpenHashMap();
    private final LongOpenHashSet unsaved = new LongOpenHashSet();
+   /** In a replay: all squares that changed. They are never saved, so without this they would be read from the files again after a while, as they were at the end of the recording. */
+   private final Long2ObjectOpenHashMap<Surface> kept = new Long2ObjectOpenHashMap<>();
    /** Squares on their way into the files, as they were when that began. Whoever needs one meanwhile takes it from here. */
    private final Map<Long, CompoundTag> writing = new ConcurrentHashMap<>();
    /** Held while a file is read or written. Taken inside the lock of this object, never the other way round. */
@@ -123,6 +126,7 @@ public final class KnownLand implements AutoCloseable {
       } catch (RuntimeException | Error e) {
          // What is open and in memory may belong to another world.
          this.squares.clear();
+         this.kept.clear();
          this.crownEnds.clear();
          if (this.files != null) {
             this.closeFiles();
@@ -157,6 +161,7 @@ public final class KnownLand implements AutoCloseable {
          }
 
          this.squares.clear();
+         this.kept.clear();
          this.crownEnds.clear();
          this.closeFiles();
          if (known >= 256 && same > known / 2) {
@@ -377,7 +382,7 @@ public final class KnownLand implements AutoCloseable {
          }
 
          long version = this.version.incrementAndGet();
-         this.changed(0, columnX, columnZ, width, version);
+         this.changed(0, columnX, columnZ, width, version, fine);
          this.openCrowns(0, Math.floorDiv(columnX, 32), Math.floorDiv(columnZ, 32));
 
          for (int level = 1; level < 11; level++) {
@@ -406,15 +411,21 @@ public final class KnownLand implements AutoCloseable {
                return;
             }
 
-            this.changed(level, columnX, columnZ, width, version);
+            this.changed(level, columnX, columnZ, width, version, square);
             this.openCrowns(level, Math.floorDiv(columnX, 32), Math.floorDiv(columnZ, 32));
             fine = square;
          }
       }
    }
 
-   private void changed(int level, int columnX, int columnZ, int width, long version) {
-      this.unsaved.add(LandView.key(level, Math.floorDiv(columnX, 32), Math.floorDiv(columnZ, 32)));
+   private void changed(int level, int columnX, int columnZ, int width, long version, Surface now) {
+      long square = LandView.key(level, Math.floorDiv(columnX, 32), Math.floorDiv(columnZ, 32));
+      if (this.onlyReads) {
+         this.kept.put(square, now);
+      } else {
+         this.unsaved.add(square);
+      }
+
       if (this.changed.size() >= MOST_CHANGED) {
          // From now on everything counts as changed at this moment. That only means looking at all pieces once more.
          this.decided = version;
@@ -597,7 +608,11 @@ public final class KnownLand implements AutoCloseable {
    /** Null if nothing is known there. Also with create if the file has something that can't be read, for whatever reason: a new square would be written over it. */
    private @Nullable Surface square(int level, int x, int z, boolean create) {
       long key = LandView.key(level, x, z);
-      Surface square = (Surface)this.squares.getAndMoveToFirst(key);
+      Surface square = this.onlyReads ? this.kept.get(key) : null;
+      if (square == null) {
+         square = (Surface)this.squares.getAndMoveToFirst(key);
+      }
+
       if (square != null) {
          return square;
       }
