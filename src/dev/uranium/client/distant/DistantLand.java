@@ -152,6 +152,8 @@ public final class DistantLand {
    /** In a replay: land that was made again after a change and waits for the rest of it, so that all levels change together. */
    private final Long2ObjectOpenHashMap<LandPiece> together = new Long2ObjectOpenHashMap<>();
    private long togetherSince;
+   private final PastLand past = new PastLand();
+   private long pastVersion;
    private static final long LONGEST_TOGETHER = 1500L;
    private final NightLights lights = new NightLights();
    private final LandPaints paints = new LandPaints();
@@ -637,7 +639,11 @@ public final class DistantLand {
       boolean pressured = LandWorkers.isHeapPressured(usedHeap, maxHeap);
       if (!paused) {
          this.receive();
-         this.showTogether(false);
+         if (this.replay != null && this.replay.isCaughtUp() && !this.replay.isJumping()) {
+            SoftChanges.jump(this.replay.hasJumped());
+            this.showPast();
+            this.showTogether(false);
+         }
       }
 
       this.askCard(!paused && !pressured);
@@ -659,7 +665,7 @@ public final class DistantLand {
       this.notice();
       long now = Util.getMillis();
       int seam = viewDistance * 16;
-      boolean isEarly = this.replay != null && !this.replay.isCaughtUp();
+      boolean isEarly = this.replay != null && (!this.replay.isCaughtUp() || this.replay.isJumping());
       if (!isEarly) {
          this.look(camera, now);
       }
@@ -997,22 +1003,14 @@ public final class DistantLand {
             }
          }
 
-         LandPiece piece = new LandPiece(key, shape, first, finished.version(), finished.quick(), finished.byCard(), finished.isAlone());
-         piece.isLonely = finished.isLonely();
-         piece.exactMask = finished.exactMask();
-         piece.lacksBuilding = finished.lacksBuilding();
-         piece.withoutTrees = finished.withoutTrees();
-         piece.isGuessed = finished.isGuessed();
-         piece.calm = finished.calm();
-         piece.blend = finished.blend();
-         piece.lit = finished.lit();
-         piece.shaded = finished.shaded();
-         piece.old = this.isOutdated(piece);
-         // Otherwise adopt takes it for an old one and throws it away, if it arrives while a choice is being made.
-         piece.used = this.turn - 2;
-         piece.planted = finished.planted() && !finished.quick();
-         piece.hung = finished.hung() && !finished.quick();
-         piece.isBare = finished.isBare();
+         LandPiece piece = this.piece(finished, first, finished.version());
+         if (this.replay != null && canReturn(finished) && this.replay.isAround(key)) {
+            Long signature = this.known.signature(key, finished.version());
+            if (signature != null) {
+               this.past.keep(finished, signature);
+            }
+         }
+
          if (this.stage != null && this.stage.takes(key, piece.exactMask) && this.pieces.containsKey(key)) {
             this.stage.movedAt = Util.getMillis();
             this.remove(this.stage.held.put(key, piece));
@@ -1042,6 +1040,63 @@ public final class DistantLand {
          this.changed = true;
          this.stop.arrived(Util.getMillis());
          i++;
+      }
+   }
+
+   private LandPiece piece(LandWorkers.Finished finished, int first, long version) {
+      LandPiece piece = new LandPiece(finished.key(), finished.quads(), first, version, finished.quick(), finished.byCard(), finished.isAlone());
+      piece.isLonely = finished.isLonely();
+      piece.exactMask = finished.exactMask();
+      piece.lacksBuilding = finished.lacksBuilding();
+      piece.withoutTrees = finished.withoutTrees();
+      piece.isGuessed = finished.isGuessed();
+      piece.calm = finished.calm();
+      piece.blend = finished.blend();
+      piece.lit = finished.lit();
+      piece.shaded = finished.shaded();
+      piece.old = this.isOutdated(piece);
+      // Otherwise adopt takes it for an old one and throws it away, if it arrives while a choice is being made.
+      piece.used = this.turn - 2;
+      piece.planted = finished.planted() && !finished.quick();
+      piece.hung = finished.hung() && !finished.quick();
+      piece.isBare = finished.isBare();
+      return piece;
+   }
+
+   private static boolean canReturn(LandWorkers.Finished finished) {
+      return !finished.quick() && !finished.lacksBuilding() && !finished.withoutTrees();
+   }
+
+   /** In a replay, after a change: where the land looks as it did at an earlier moment, the piece from then is shown again at once. */
+   private void showPast() {
+      long version = this.known.version();
+      if (version == this.pastVersion || !this.known.isIdle()) {
+         return;
+      }
+
+      this.pastVersion = version;
+
+      for (LandPiece piece : List.copyOf(this.pieces.values())) {
+         if (this.known.changedAt(piece.key) <= piece.version) {
+            continue;
+         }
+
+         Long signature = this.known.signature(piece.key, version);
+         LandWorkers.Finished past = signature == null ? null : this.past.get(piece.key, signature);
+         if (past == null || (piece.exactMask & ~past.exactMask()) != 0) {
+            continue;
+         }
+
+         LandQuads shape = past.quads();
+         int first = shape.count() == 0 ? 0 : this.memory.add(shape, LandView.tileX(piece.key), LandView.tileZ(piece.key), LandView.level(piece.key));
+         if (first < 0) {
+            // No room. The workers make it, and receive makes room for it.
+            return;
+         }
+
+         this.remove(this.together.remove(piece.key));
+         this.show(this.piece(past, first, version));
+         this.changed = true;
       }
    }
 

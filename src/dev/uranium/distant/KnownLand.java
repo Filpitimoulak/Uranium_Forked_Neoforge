@@ -1,6 +1,8 @@
 package dev.uranium.distant;
 
 import dev.uranium.Uranium;
+import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
+import it.unimi.dsi.fastutil.HashCommon;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -10,6 +12,7 @@ import java.nio.file.StandardOpenOption;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -63,6 +66,14 @@ public final class KnownLand implements AutoCloseable {
    private final ConcurrentLinkedQueue<KnownLand.Seen> seen = new ConcurrentLinkedQueue<>();
    private final Map<Long, Long> changed = new ConcurrentHashMap<>();
    private final AtomicLong version = new AtomicLong();
+   /** In a replay: how each changed chunk has looked so far, the last look first known by its number in numbers. */
+   private final Map<Long, List<Surface>> looks = new HashMap<>();
+   private final Map<Long, Long> numbers = new HashMap<>();
+   private final Long2LongOpenHashMap signatures = new Long2LongOpenHashMap();
+   private int lookCount;
+   private long unique = 1L << 32;
+   /** Of about 10 KB each. */
+   private static final int MOST_LOOKS = 4000;
    private final Thread thread;
    private volatile boolean closed;
    private volatile long decided;
@@ -225,6 +236,58 @@ public final class KnownLand implements AutoCloseable {
       return this.version.get();
    }
 
+   /**
+    * In a replay: a number for what the land of this piece looks like now. It is the same again when a jump in time brings the same land back. Null if it has changed since that version.
+    */
+   public synchronized @Nullable Long signature(long key, long version) {
+      return this.changedAt(key) > version ? null : Long.valueOf(this.signatures.get(key));
+   }
+
+   /** Notes that a chunk looks different now, for all pieces that changed marks. */
+   private void sign(KnownLand.Seen seen, Surface before, Surface now) {
+      long chunk = LandView.key(0, seen.chunkX, seen.chunkZ);
+      List<Surface> looks = this.looks.computeIfAbsent(chunk, k -> new ArrayList<>(List.of(before)));
+      long old = this.numbers.getOrDefault(chunk, 0L);
+      long number = -1L;
+
+      for (int i = 0; i < looks.size() && number < 0L; i++) {
+         number = looks.get(i).isSame(now) ? i : -1L;
+      }
+
+      if (number < 0L) {
+         if (this.lookCount < MOST_LOOKS) {
+            this.lookCount++;
+            number = looks.size();
+            looks.add(now);
+         } else {
+            number = this.unique++;
+         }
+      }
+
+      this.numbers.put(chunk, number);
+      long change = mix(chunk, old) ^ mix(chunk, number);
+      int columnX = seen.chunkX * 16;
+      int columnZ = seen.chunkZ * 16;
+      int width = 16;
+
+      for (int level = 0; level < LEVELS; level++) {
+         for (int x = Math.floorDiv(columnX - 1, 32); x <= Math.floorDiv(columnX + width, 32); x++) {
+            for (int z = Math.floorDiv(columnZ - 1, 32); z <= Math.floorDiv(columnZ + width, 32); z++) {
+               long key = LandView.key(level, x, z);
+               this.signatures.put(key, this.signatures.get(key) ^ change);
+            }
+         }
+
+         columnX >>= 1;
+         columnZ >>= 1;
+         width = Math.max(1, width / 2);
+      }
+   }
+
+   private static long mix(long chunk, long number) {
+      return HashCommon.murmurHash3(HashCommon.murmurHash3(chunk + 1L) + number);
+   }
+
    /** Whether all that was read so far is in. */
    public boolean isIdle() {
       return this.seen.isEmpty();
@@ -305,7 +368,14 @@ public final class KnownLand implements AutoCloseable {
       int columnZ = seen.chunkZ * 16;
       int width = 16;
       Surface fine = this.square(0, Math.floorDiv(columnX, 32), Math.floorDiv(columnZ, 32), true);
-      if (fine != null && fine.put(seen.surface, Math.floorMod(columnX, 32), Math.floorMod(columnZ, 32))) {
+      int atX = Math.floorMod(columnX, 32);
+      int atZ = Math.floorMod(columnZ, 32);
+      Surface before = this.onlyReads && fine != null && fine.differs(seen.surface, atX, atZ) ? fine.part(atX, atZ, 16) : null;
+      if (fine != null && fine.put(seen.surface, atX, atZ)) {
+         if (before != null) {
+            this.sign(seen, before, fine.part(atX, atZ, 16));
+         }
+
          long version = this.version.incrementAndGet();
          this.changed(0, columnX, columnZ, width, version);
          this.openCrowns(0, Math.floorDiv(columnX, 32), Math.floorDiv(columnZ, 32));

@@ -36,6 +36,8 @@ public final class SoftChanges {
    private int mark;
    /** Land changes all the time in a replay, and somebody is filming it. So there it always changes softly, and takes twice as long. */
    private static volatile boolean replay;
+   /** After a jump in time everything is another moment at once, as the blocks nearby are. */
+   private static volatile boolean jump;
 
    SoftChanges(LandMemory memory) {
       this.memory = memory;
@@ -48,6 +50,11 @@ public final class SoftChanges {
    /** With the first and the last frame of a replay. */
    static void inReplay(boolean replay) {
       SoftChanges.replay = replay;
+      SoftChanges.jump = false;
+   }
+
+   static void jump(boolean jump) {
+      SoftChanges.jump = jump;
    }
 
    /** Whether a replay is shown, where changes of the land are seen from everywhere. */
@@ -56,7 +63,7 @@ public final class SoftChanges {
    }
 
    private static boolean isSoft() {
-      return on || replay;
+      return (on || replay) && !jump;
    }
 
    private static int step() {

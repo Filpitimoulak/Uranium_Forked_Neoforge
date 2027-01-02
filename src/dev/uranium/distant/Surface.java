@@ -244,6 +244,52 @@ final class Surface {
       this.mid(i, other.middle, j);
    }
 
+   /** A copy of a part, with its lamps where they are here. */
+   Surface part(int atX, int atZ, int size) {
+      Surface part = new Surface(size);
+
+      for (int x = 0; x < size; x++) {
+         for (int z = 0; z < size; z++) {
+            part.set(part.index(x, z), this, this.index(atX + x, atZ + z));
+         }
+      }
+
+      for (int i = 0; i < this.lamps.size(); i++) {
+         long lamp = this.lamps.getLong(i);
+         int x = Lamps.x(lamp) - atX;
+         int z = Lamps.z(lamp) - atZ;
+         if (x >= 0 && z >= 0 && x < size && z < size) {
+            part.lamps.add(lamp);
+         }
+      }
+
+      return part;
+   }
+
+   boolean isSame(Surface other) {
+      for (int i = 0; i < this.flags.length; i++) {
+         if (!this.isSame(i, other, i)) {
+            return false;
+         }
+      }
+
+      return this.lamps.equals(other.lamps);
+   }
+
+   /** Whether put would change anything, except for lamps. */
+   boolean differs(Surface part, int atX, int atZ) {
+      for (int x = 0; x < part.size; x++) {
+         for (int z = 0; z < part.size; z++) {
+            int from = part.index(x, z);
+            if (part.isKnown(from) && !this.isSame(this.index(atX + x, atZ + z), part, from)) {
+               return true;
+            }
+         }
+      }
+
+      return !part.lamps.isEmpty() || !this.lamps.isEmpty();
+   }
+
    boolean put(Surface part, int atX, int atZ) {
       boolean changed = false;
 

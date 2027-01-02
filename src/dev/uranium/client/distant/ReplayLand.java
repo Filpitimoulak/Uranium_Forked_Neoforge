@@ -2,6 +2,7 @@ package dev.uranium.client.distant;
 
 import dev.uranium.Uranium;
 import dev.uranium.distant.KnownLand;
+import dev.uranium.distant.LandView;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.HashMap;
@@ -43,6 +44,8 @@ public final class ReplayLand {
    private static final int LOOKS_BETWEEN_REPORTS = 10;
    /** After a jump in time every chunk may have changed at once. */
    private static final int MANY = 32;
+   private static final long LONGEST_JUMP = 2000L;
+   private static final long AFTER_JUMP = 2500L;
    private static volatile @Nullable ReplayLand current;
    private final ServerLevel level;
    private final KnownLand known;
@@ -51,6 +54,9 @@ public final class ReplayLand {
    private final AtomicBoolean waiting = new AtomicBoolean();
    private volatile boolean closed;
    private volatile boolean caughtUp;
+   /** Many chunks changed at once, and not all of them are read yet. Until then the picture stays as it is, or it would show land from two moments. */
+   private volatile boolean jumping;
+   private volatile long jumpedAt = -AFTER_JUMP;
    /** Where all levels of the land are kept ready, in chunks. */
    record Around(int x, int z, int radius) {
    }
@@ -70,6 +76,7 @@ public final class ReplayLand {
    private long openedAt;
    private long firstVersion;
    private int loadedBefore;
+   private int replaced;
    private boolean isAllRead;
    private final LongArrayList all = new LongArrayList();
    private final LongArrayList fresh = new LongArrayList();
@@ -102,6 +109,22 @@ public final class ReplayLand {
     */
    boolean isCaughtUp() {
       return this.caughtUp;
+   }
+
+   boolean isJumping() {
+      return this.jumping;
+   }
+
+   boolean hasJumped() {
+      return Util.getMillis() - this.jumpedAt < AFTER_JUMP;
+   }
+
+   boolean isAround(long key) {
+      Around around = this.around;
+      int shift = LandView.level(key) + 1;
+      return around != null
+         && LandView.tileX(key) >= around.x() - around.radius() >> shift && LandView.tileX(key) <= around.x() + around.radius() >> shift
+         && LandView.tileZ(key) >= around.z() - around.radius() >> shift && LandView.tileZ(key) <= around.z() + around.radius() >> shift;
    }
 
    @Nullable Around around() {
@@ -146,7 +169,8 @@ public final class ReplayLand {
          this.look();
       }
 
-      long end = start + (!this.caughtUp || this.fresh.size() > 500 ? NANOS_AT_FIRST : this.fresh.isEmpty() && this.changed.size() < MANY ? NANOS_PER_STEP : NANOS_FOR_FRESH);
+      this.watchJump(now);
+      long end = start + (!this.caughtUp || this.jumping || this.fresh.size() > 500 ? NANOS_AT_FIRST : this.fresh.isEmpty() && this.changed.size() < MANY ? NANOS_PER_STEP : NANOS_FOR_FRESH);
 
       for (Map.Entry<Long, Long> entry : this.changed.entrySet()) {
          if (System.nanoTime() >= end) {
@@ -154,7 +178,7 @@ public final class ReplayLand {
          }
 
          // Taken away first: what changes while it is read counts as a new change.
-         if (now - entry.getValue() >= MILLIS_TO_SETTLE && now - this.readAt.getOrDefault(entry.getKey(), 0L) >= MILLIS_BETWEEN_READS && this.changed.remove(entry.getKey(), entry.getValue())) {
+         if ((this.jumping || now - entry.getValue() >= MILLIS_TO_SETTLE && now - this.readAt.getOrDefault(entry.getKey(), 0L) >= MILLIS_BETWEEN_READS) && this.changed.remove(entry.getKey(), entry.getValue())) {
             this.readAt.put(entry.getKey(), now);
             this.read(entry.getKey());
             this.changes++;
@@ -219,6 +243,22 @@ public final class ReplayLand {
       return Math.max(Math.abs(one.x() - ChunkPos.getX(other)), Math.abs(one.z() - ChunkPos.getZ(other)));
    }
 
+   private void watchJump(long now) {
+      int many = this.changed.size() + this.replaced;
+      if (this.jumping) {
+         boolean isReading = this.changed.size() >= MANY / 4 || this.replaced >= MANY && !this.fresh.isEmpty() || !this.known.isIdle();
+         this.jumping = isReading && now - this.jumpedAt < LONGEST_JUMP;
+         if (!this.jumping) {
+            Uranium.LOGGER.info("A jump in this replay: distant land was read again within {} ms", now - this.jumpedAt);
+            this.replaced = 0;
+         }
+      } else if (this.caughtUp && many >= MANY && now - this.jumpedAt > LONGEST_JUMP / 4) {
+         this.jumpedAt = now;
+         this.jumping = true;
+         this.look();
+      }
+   }
+
    /** Just before the next look, so all comes from the last one: whether every chunk was read then, and no more have come since the one before. */
    private void catchUp() {
       if (this.caughtUp) {
@@ -255,6 +295,7 @@ public final class ReplayLand {
       this.all.clear();
       this.fresh.clear();
       this.loaded.clear();
+      this.replaced = 0;
       this.level.getChunkSource().chunkMap.forEachReadyToSendChunk(chunk -> {
          this.all.add(chunk.getPos().pack());
          this.loaded.put(chunk.getPos().pack(), chunk);
@@ -264,6 +305,7 @@ public final class ReplayLand {
       for (int i = 0; i < this.all.size(); i++) {
          // After a jump in time there can be another chunk in the same place.
          if (this.read.get(this.all.getLong(i)) != this.loaded.get(this.all.getLong(i))) {
+            this.replaced += this.read.containsKey(this.all.getLong(i)) ? 1 : 0;
             this.fresh.add(this.all.getLong(i));
          }
       }
